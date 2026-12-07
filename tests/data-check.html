@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Data check</title>
+  <script>
+    window.__errors = [];
+    window.addEventListener('error', (e) => {
+      if (e.message) window.__errors.push({ file: String(e.filename || ''), msg: String(e.message) + ' @ ' + e.filename + ':' + e.lineno });
+    });
+  </script>
+</head>
+<body>
+  <!--
+    教材データのチェック。?only=L1,L2,culture,conversations のように対象を絞れる（省略するとすべて）。
+    結果は下の pre 要素と title（PASSED / FAILED）に出る。
+    実行：pwsh tests/run.ps1 data-check.html "only=L1"
+  -->
+  <pre id="out" style="white-space:pre-wrap;font-size:13px"></pre>
+  <script src="../js/core/registry.js"></script>
+  <script src="../js/core/i18n.js"></script>
+  <script src="../data/levels/level1.js"></script>
+  <script src="../data/levels/level2.js"></script>
+  <script src="../data/levels/level3.js"></script>
+  <script src="../data/levels/level4.js"></script>
+  <script src="../data/levels/level5.js"></script>
+  <script src="../data/levels/level6.js"></script>
+  <script src="../data/levels/level7.js"></script>
+  <script src="../data/levels/level8.js"></script>
+  <script src="../data/levels/level9.js"></script>
+  <script src="../data/levels/level10.js"></script>
+  <script src="../data/culture.js"></script>
+  <script src="../data/conversations.js"></script>
+  <script src="../data/jlpt.js"></script>
+  <script src="../js/core/content.js"></script>
+  <script src="data-check.js"></script>
+</body>
+</html>

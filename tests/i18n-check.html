@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>i18n check</title>
+  <script>
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push(String(e.message) + ' @ ' + e.filename + ':' + e.lineno));
+  </script>
+</head>
+<body>
+  <!-- 画面の文言の訳もれチェック。実行：pwsh tests/run.ps1 i18n-check.html -->
+  <pre id="out"></pre>
+  <script src="../js/core/registry.js"></script>
+  <script src="../js/core/i18n.js"></script>
+  <script src="../data/languages.js"></script>
+  <script src="../i18n/ja.js"></script>
+  <script src="../i18n/en.js"></script>
+  <script src="../i18n/zh.js"></script>
+  <script src="../i18n/ko.js"></script>
+  <script src="../i18n/vi.js"></script>
+  <script src="../i18n/ne.js"></script>
+  <script src="../i18n/id.js"></script>
+  <script>
+    (function () {
+      const want = IJC.data.languages.map((l) => l.code);
+      const have = IJC.i18n.languages();
+      const notLoaded = want.filter((c) => !have.includes(c));
+      const cov = IJC.i18n.coverage();
+      const ok = !notLoaded.length && !Object.keys(cov).length && !window.__errors.length;
+      document.getElementById('out').textContent = JSON.stringify({ ok, notLoaded, errors: window.__errors, coverage: cov }, null, 1);
+      document.title = ok ? 'PASSED' : 'FAILED';
+    })();
+  </script>
+</body>
+</html>
