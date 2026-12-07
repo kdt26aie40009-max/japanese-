@@ -129,6 +129,36 @@
     counts.conversations = IJC.data.conversations.length + ' scenarios';
   }
 
+  // ---- JLPT 模擬試験
+  if (want('jlpt')) {
+    const SECTIONS = ['vocab', 'grammar', 'reading'];
+    let qn = 0;
+    (IJC.data.jlpt || []).forEach((exam) => {
+      const W = 'jlpt.' + exam.id;
+      if (!(exam.minutes > 0)) p(W, 'minutes missing');
+      (exam.levels || []).forEach((id) => { if (!IJC.Content.level(id)) p(W, 'unknown level ' + id); });
+      const ids = (exam.sections || []).map((s) => s.id);
+      if (ids.join() !== SECTIONS.join()) p(W, 'sections must be ' + SECTIONS.join(','));
+      (exam.sections || []).forEach((sec) => {
+        if ((sec.questions || []).length < 2) p(`${W}.${sec.id}`, 'questions < 2');
+        sec.questions.forEach((q, i) => {
+          const QW = `${W}.${sec.id}${i + 1}`;
+          qn++;
+          if (q.type === 'order') p(QW, 'order is not used in exams');
+          ['q', 'passage', 'context', 'explain', 'answer'].forEach((k) => furi(`${QW}.${k}`, q[k]));
+          furiAll(QW + '.choices', q.choices);
+          // 読み方の問題で、問題の言葉にふりがなを付けると答えが見えてしまう
+          if (/読み方/.test(ui0(q.q)) && /「[^」]*\{/.test(q.q)) p(QW, 'reading question shows furigana on the target');
+        });
+      });
+    });
+    counts.jlpt = `${(IJC.data.jlpt || []).length} exams / ${qn} questions`;
+  }
+
+  function ui0(s) {
+    return String(s || '').replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1');
+  }
+
   document.getElementById('out').textContent = JSON.stringify({ ok: problems.length === 0, counts, problems: problems.slice(0, 300), more: Math.max(0, problems.length - 300) }, null, 1);
   document.title = problems.length ? 'FAILED' : 'PASSED';
 })();

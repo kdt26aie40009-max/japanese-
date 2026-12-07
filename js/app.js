@@ -39,6 +39,8 @@
     ['/plans', 'plans'],
     ['/plans/new', 'planNew'],
     ['/shop', 'shop'],
+    ['/jlpt', 'jlpt'],
+    ['/jlpt/:id', 'jlptRun'],
     ['/settings', 'settings']
   ];
 

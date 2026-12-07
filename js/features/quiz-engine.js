@@ -52,7 +52,7 @@
       // 1〜2 文字の選択肢（ぱ・ば など）は、形の違いが分かるように大きく表示する
       const chars = options.every((c) => ui.plain(c).replace(/\s/g, '').length <= 2);
       body.innerHTML = `<div class="choices ${short ? 'two-col' : ''} ${chars ? 'char-choices' : ''}">${options
-        .map((c, i) => `<button type="button" class="choice" data-i="${i}">${ui.ruby(c)}<span class="mark" aria-hidden="true"></span></button>`)
+        .map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="choice-text">${ui.ruby(c)}</span><span class="mark" aria-hidden="true"></span></button>`)
         .join('')}</div>`;
       const buttons = Array.from(body.querySelectorAll('.choice'));
       buttons.forEach((btn) => {

@@ -36,6 +36,20 @@
         });
       });
 
+      // JLPT 模擬試験（data/jlpt.js）。まちがえた問題を「復習」で出せるように同じ索引に入れる
+      (IJC.data.jlpt || []).forEach((exam) => {
+        (exam.sections || []).forEach((sec) => {
+          (sec.questions || []).forEach((q, i) => {
+            q.id = q.id || `JLPT-${exam.id}-${sec.id[0]}${i + 1}`;
+            q.examId = exam.id;
+            q.section = sec.id;
+            if (Content.questions[q.id]) Content.problems.push(`duplicate id ${q.id}`);
+            Content.questions[q.id] = q;
+            Content.validate(q);
+          });
+        });
+      });
+
       Content.problems.forEach((p) => console.warn('[content]', p));
     },
 
@@ -60,6 +74,15 @@
 
     stage(levelId, stageId) {
       return Content.stages.find((s) => s.level.id === levelId && s.stage.id === stageId) || null;
+    },
+
+    exam(id) {
+      return (IJC.data.jlpt || []).find((e) => e.id === id) || null;
+    },
+
+    /** 模擬試験の問題を、分野の順に一列にする */
+    examQuestions(exam) {
+      return (exam.sections || []).flatMap((sec) => sec.questions || []);
     },
 
     stageByKey(key) {

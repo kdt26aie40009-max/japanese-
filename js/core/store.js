@@ -39,6 +39,7 @@
         owned: [],          // 持っているアイテムの ID
         equipped: {}        // { background, icon, theme, card, badge }
       },
+      jlpt: {},             // JLPT 模擬試験 { N5: { best, passed, attempts, last: { date, correct, total } } }
       profile: { title: '' }, // 表示する称号（'badge:<id>' または 'item:<id>'）
       stats: {
         perfect: 0,

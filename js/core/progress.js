@@ -184,6 +184,55 @@
       return { passed, newlyCleared, pct, next: nextUnlocked, newBadges };
     },
 
+    /**
+     * JLPT 模擬試験の結果を記録する。
+     * answers: { questionId: 選んだ答え }（未回答は入れない → まちがい扱い）
+     * 合格の目安：全体で EXAM_PASS 以上、かつどの分野も EXAM_SECTION_MIN 以上
+     */
+    finishExam(exam, answers) {
+      const sections = exam.sections.map((sec) => {
+        const correct = sec.questions.filter((q) => answers[q.id] === q.answer).length;
+        return { id: sec.id, correct, total: sec.questions.length };
+      });
+      const all = C().examQuestions(exam);
+      const correct = sections.reduce((n, s) => n + s.correct, 0);
+      const total = all.length;
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      const passed = total > 0 && correct / total >= Progress.EXAM_PASS &&
+        sections.every((s) => s.correct / s.total >= Progress.EXAM_SECTION_MIN);
+
+      // 回答の記録（recordAnswer と同じ。称号の確認は最後に 1 回だけ）
+      const st = S();
+      const day = IJC.Store.day(ui().today());
+      all.forEach((q) => {
+        const ok = answers[q.id] === q.answer;
+        const qs = st.questions[q.id] || (st.questions[q.id] = { correct: 0, wrong: 0, last: '', ts: 0 });
+        if (ok) qs.correct++; else qs.wrong++;
+        qs.last = ok ? 'ok' : 'ng';
+        qs.ts = Date.now();
+        day.answered++;
+        if (ok) {
+          day.correct++;
+          st.points += POINT_CORRECT;
+        }
+      });
+
+      const prev = st.jlpt[exam.id] || { best: 0, passed: false, attempts: 0 };
+      const newlyPassed = passed && !prev.passed;
+      st.jlpt[exam.id] = {
+        best: Math.max(prev.best || 0, pct),
+        passed: prev.passed || passed,
+        attempts: (prev.attempts || 0) + 1,
+        last: { date: ui().today(), correct, total }
+      };
+      Progress.addHistory({ type: 'jlpt', title: IJC.t('jlpt.historyTitle', { id: exam.id }), correct, total });
+      const newBadges = Progress.afterActivity();
+      return { sections, correct, total, pct, passed, newlyPassed, newBadges };
+    },
+
+    EXAM_PASS: 0.6,
+    EXAM_SECTION_MIN: 1 / 3,
+
     markPracticed(key) {
       const st = S();
       const prev = st.stages[key] || { cleared: false, best: 0, attempts: 0, practiced: false };
@@ -309,7 +358,8 @@
         gameBest: st.stats.gameBest || 0,
         dailyGoals: st.stats.dailyGoals || 0,
         plansCompleted: st.stats.plansCompleted || 0,
-        challenges: st.stats.challenges || 0
+        challenges: st.stats.challenges || 0,
+        mockPassed: Object.values(st.jlpt || {}).filter((r) => r && r.passed).length
       };
     },
 

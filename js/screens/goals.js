@@ -4,7 +4,7 @@
 
   const t = (k, v) => IJC.t(k, v);
   const GOALS = [5, 10, 20, 30];
-  const TYPE_ICON = { stage: '📝', practice: '✏️', quiz: '🎮', review: '🔁', game: '⏱️', talk: '💬', words: '📒' };
+  const TYPE_ICON = { stage: '📝', practice: '✏️', quiz: '🎮', review: '🔁', game: '⏱️', talk: '💬', words: '📒', jlpt: '🎌' };
 
   IJC.screens.goals = {
     nav: 'record',

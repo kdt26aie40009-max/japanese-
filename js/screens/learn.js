@@ -15,6 +15,7 @@
       const tiles = [
         { href: '#/levels', icon: '📶', title: t('learn.levels'), sub: t('learn.levelsSub') },
         { href: '#/quiz', icon: '🎮', title: t('learn.quiz'), sub: t('learn.quizSub') },
+        { href: '#/jlpt', icon: '🎌', title: t('learn.jlpt'), sub: t('learn.jlptSub') },
         { href: '#/review', icon: '🔁', title: t('learn.review'), sub: review ? t('learn.reviewN', { n: review }) : t('learn.reviewSub') },
         { href: '#/talk', icon: '💬', title: t('learn.talk'), sub: t('learn.talkSub') },
         { href: '#/words', icon: '📒', title: t('learn.words'), sub: t('learn.wordsN', { n: words }) },

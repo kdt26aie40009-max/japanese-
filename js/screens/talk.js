@@ -57,7 +57,7 @@
             ${s.situation ? `<p class="situation">📍 ${ui.ruby(s.situation)}</p>` : ''}
             ${s.line ? `<div class="bubble"><span class="bubble-who">${ui.ruby(s.speaker || conv.partner)}</span><span class="text">${ui.ruby(s.line)}${ui.meaning(s) ? `<span class="en" style="display:block">${ui.esc(ui.meaning(s))}</span>` : ''}</span>${ui.speakBtn(ui.kana(s.line))}</div>` : ''}
             <p class="quiz-q">${ui.esc(t('talk.yourReply'))}</p>
-            <div class="choices">${opts.map((c, k) => `<button type="button" class="choice" data-k="${k}">${ui.ruby(c.text)}<span class="mark" aria-hidden="true"></span></button>`).join('')}</div>
+            <div class="choices">${opts.map((c, k) => `<button type="button" class="choice" data-k="${k}"><span class="choice-text">${ui.ruby(c.text)}</span><span class="mark" aria-hidden="true"></span></button>`).join('')}</div>
             <div class="feedback" aria-live="polite"></div>
           </div>`;
         root.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {

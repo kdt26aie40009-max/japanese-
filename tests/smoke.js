@@ -58,7 +58,7 @@
       });
       click('[data-act="check"]');
     } else {
-      const want = ui.ruby(q.answer) + '<span class="mark"';
+      const want = '<span class="choice-text">' + ui.ruby(q.answer) + '</span><span class="mark"';
       const btns = $$('.quiz-card .choice');
       const target = correct ? btns.find((b) => b.innerHTML.startsWith(want)) : btns.find((b) => !b.innerHTML.startsWith(want));
       if (!target) throw new Error(`${q.id}: choice not found`);
@@ -129,7 +129,7 @@
   // すべての画面を開く
   const routes = ['/', '/learn', '/levels', '/level/L1', '/quiz', '/review', '/words', '/talk', '/easy',
     '/culture', '/culture/onigiri', '/calendar', '/goals', '/settings', '/result', '/game/hiragana', '/talk/konbini',
-    '/language', '/profile', '/badges', '/plans', '/plans/new', '/shop'];
+    '/language', '/profile', '/badges', '/plans', '/plans/new', '/shop', '/jlpt', '/jlpt/N5'];
   for (const r of routes) {
     await step(`画面を開く ${r}`, async () => {
       await go(r);
@@ -312,10 +312,10 @@
     await go('/talk/konbini');
     const conv = IJC.services.conversation.get('konbini');
     for (const s of conv.steps) {
-      const wrongBtn = $$('.choice').find((b) => !b.innerHTML.startsWith(ui.ruby(s.choices.find((c) => c.ok).text)));
+      const wrongBtn = $$('.choice').find((b) => !b.innerHTML.startsWith('<span class="choice-text">' + ui.ruby(s.choices.find((c) => c.ok).text) + '</span>'));
       wrongBtn.click();
       if (!$('.fb-ng')) throw new Error('wrong feedback missing');
-      const okBtn = $$('.choice').find((b) => b.innerHTML.startsWith(ui.ruby(s.choices.find((c) => c.ok).text)));
+      const okBtn = $$('.choice').find((b) => b.innerHTML.startsWith('<span class="choice-text">' + ui.ruby(s.choices.find((c) => c.ok).text) + '</span>'));
       okBtn.click();
       click('[data-act="next"]');
     }
@@ -465,6 +465,62 @@
     return all === IJC.data.badges.length && got === IJC.Badges.earned().length && got > 0;
   });
 
+  // ---------- JLPT 模擬試験 ----------
+  await step('JLPT 模擬試験：一覧（N5〜N1）', async () => {
+    await go('/jlpt');
+    assertClean('/jlpt');
+    return $$('a.tile[href^="#/jlpt/"]').length === 5;
+  });
+
+  await step('JLPT 模擬試験：答えずに提出 → 確認 → 不合格・復習に入る', async () => {
+    await go('/jlpt/N1');
+    click('[data-act="start"]');
+    await sleep(20);
+    if (!$('[data-time]')) throw new Error('no timer');
+    $$('[data-act="submit"]')[0].click();
+    await sleep(10);
+    if (!$('[data-act="confirm"]')) throw new Error('no confirm');
+    click('[data-act="confirm"]');
+    await sleep(20);
+    assertClean('jlpt N1 result');
+    const r = IJC.Store.state.jlpt.N1;
+    const inReview = IJC.Progress.reviewList().some((q) => q.examId === 'N1');
+    return r && r.passed === false && r.attempts === 1 && inReview && !!$('.score-status.fail');
+  });
+
+  await step('JLPT 模擬試験：全問正解 → 合格・称号', async () => {
+    await go('/jlpt/N5');
+    click('[data-act="start"]');
+    await sleep(20);
+    const qs = IJC.Content.examQuestions(IJC.Content.exam('N5'));
+    for (let i = 0; i < qs.length; i++) {
+      const want = ui.ruby(qs[i].answer);
+      const btn = $$('.quiz-card .choice').find((b) => b.innerHTML.endsWith('<span class="choice-text">' + want + '</span>'));
+      if (!btn) throw new Error('choice not found ' + qs[i].id);
+      btn.click();
+      if (!$('.choice.is-selected')) throw new Error('not selected');
+      click(i === qs.length - 1 ? '[data-act="submit"]' : '[data-act="next"]');
+    }
+    await sleep(20);
+    assertClean('jlpt N5 result');
+    const r = IJC.Store.state.jlpt.N5;
+    return r && r.passed && r.best === 100 && !!IJC.Store.state.badges['mockPassed-1'] && !!$('.score-status.pass');
+  });
+
+  await step('JLPT 模擬試験：前へ・問題の一覧で移動', async () => {
+    await go('/jlpt/N4');
+    click('[data-act="start"]');
+    await sleep(10);
+    click('[data-act="next"]');
+    click('[data-go="5"]');
+    const at6 = $('.quiz-count').textContent.startsWith('6 /');
+    click('[data-act="prev"]');
+    const at5 = $('.quiz-count').textContent.startsWith('5 /');
+    await go('/jlpt');   // 途中でやめてもタイマーが残らない
+    await sleep(1100);
+    return at6 && at5 && $$('a.tile[href^="#/jlpt/"]').length === 5;
+  });
+
   // ---------- 多言語 ----------
   await step('画面の文言：7 言語すべてに訳がある', () => {
     const cov = IJC.i18n.coverage();
@@ -480,7 +536,7 @@
       await sleep(20);
       if (document.documentElement.lang !== lang.html) throw new Error('html lang ' + document.documentElement.lang);
       if ($('#nav a span:last-child').textContent.trim() !== IJC.t('nav.home')) throw new Error('nav not translated');
-      for (const r of ['/', '/learn', '/levels', '/level/L1', '/stage/L1/s1', '/culture', '/culture/onigiri', '/goals', '/plans', '/plans/new', '/shop', '/profile', '/badges', '/settings']) {
+      for (const r of ['/', '/learn', '/levels', '/level/L1', '/stage/L1/s1', '/culture', '/culture/onigiri', '/goals', '/plans', '/plans/new', '/shop', '/profile', '/badges', '/jlpt', '/jlpt/N3', '/settings']) {
         await go(r);
         assertClean(`${lang.code} ${r}`);
       }

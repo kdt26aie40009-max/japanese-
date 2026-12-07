@@ -15,6 +15,7 @@
  *   cultureRead    読んだ文化ページ数        talkCompleted 会話練習を終えた回数
  *   gameBest       タイムアタックの最高記録  dailyGoals    毎日の目標を達成した日数
  *   plansCompleted 達成した学習計画          challenges    達成した今日のチャレンジ
+ *   mockPassed     合格した JLPT 模擬試験の種類（N5〜N1）
  */
 (function () {
   'use strict';
@@ -35,7 +36,8 @@
     { type: 'gameBest', icon: '⏱️', values: [10, 20, 30] },
     { type: 'dailyGoals', icon: '🌞', values: [1, 5, 10, 30, 100] },
     { type: 'plansCompleted', icon: '🗓️', values: [1, 3, 5, 10] },
-    { type: 'challenges', icon: '⚡', values: [1, 5, 10, 30] }
+    { type: 'challenges', icon: '⚡', values: [1, 5, 10, 30] },
+    { type: 'mockPassed', icon: '📝', values: [1, 2, 3, 4, 5] }
   ];
 
   // 初期版のバッジ ID（獲得済みの記録を引き継ぐため、同じ ID を使う）

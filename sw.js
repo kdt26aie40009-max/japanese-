@@ -2,7 +2,7 @@
  * オフライン用の Service Worker（http/https で開いたときだけ動く）。
  * ファイルを追加・変更したら CACHE の番号を上げ、FILES にも追加すること。
  */
-const CACHE = 'ijc-v2';
+const CACHE = 'ijc-v3';
 const FILES = [
   './',
   './index.html',
@@ -37,6 +37,7 @@ const FILES = [
   './data/features.js',
   './data/shop.js',
   './data/challenges.js',
+  './data/jlpt.js',
   './js/core/store.js',
   './js/core/ui.js',
   './js/core/content.js',
@@ -69,6 +70,7 @@ const FILES = [
   './js/screens/goals.js',
   './js/screens/plans.js',
   './js/screens/shop.js',
+  './js/screens/jlpt.js',
   './js/screens/settings.js',
   './js/app.js'
 ];
