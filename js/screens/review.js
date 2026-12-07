@@ -19,6 +19,7 @@
         const qs = ui.shuffle(list).slice(0, SIZE);
         root.innerHTML = `${ui.head(label, '#/review')}<div class="quiz-box"></div>`;
         IJC.QuizEngine.run(root.querySelector('.quiz-box'), qs, {
+          onAnswer: (q, ok) => P.recordReview(ok),
           onFinish(r) {
             P.addHistory({ type: 'review', title: label, correct: r.correct, total: r.total });
             IJC.lastResult = {

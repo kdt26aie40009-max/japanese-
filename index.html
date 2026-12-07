@@ -24,12 +24,19 @@
   <main id="app" tabindex="-1"></main>
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <noscript>このアプリを使うには JavaScript を有効にしてください。</noscript>
+  <noscript>このアプリを使うには JavaScript を有効にしてください。 / Please enable JavaScript.</noscript>
 
   <!-- 1. 基盤（読み込み順が大切） -->
   <script src="js/core/registry.js"></script>
   <script src="js/core/i18n.js"></script>
+  <script src="data/languages.js"></script>
   <script src="i18n/ja.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="i18n/zh.js"></script>
+  <script src="i18n/ko.js"></script>
+  <script src="i18n/vi.js"></script>
+  <script src="i18n/ne.js"></script>
+  <script src="i18n/id.js"></script>
 
   <!-- 2. 教材データ（プログラムから分離。追加・修正はここだけ） -->
   <script src="data/levels/level1.js"></script>
@@ -39,18 +46,27 @@
   <script src="data/levels/level5.js"></script>
   <script src="data/levels/level6.js"></script>
   <script src="data/levels/level7.js"></script>
+  <script src="data/levels/level8.js"></script>
+  <script src="data/levels/level9.js"></script>
+  <script src="data/levels/level10.js"></script>
   <script src="data/kana.js"></script>
   <script src="data/culture.js"></script>
   <script src="data/conversations.js"></script>
   <script src="data/easy-dictionary.js"></script>
   <script src="data/badges.js"></script>
   <script src="data/features.js"></script>
+  <script src="data/shop.js"></script>
+  <script src="data/challenges.js"></script>
 
   <!-- 3. コア -->
   <script src="js/core/store.js"></script>
   <script src="js/core/ui.js"></script>
   <script src="js/core/content.js"></script>
+  <script src="js/core/badges.js"></script>
+  <script src="js/core/coins.js"></script>
   <script src="js/core/progress.js"></script>
+  <script src="js/core/plans.js"></script>
+  <script src="js/core/shop.js"></script>
   <script src="js/core/router.js"></script>
 
   <!-- 4. サービス（将来 AI・サーバーに差し替える部分） -->
@@ -64,6 +80,8 @@
   <script src="js/features/quiz-engine.js"></script>
 
   <!-- 6. 画面 -->
+  <script src="js/screens/language.js"></script>
+  <script src="js/screens/profile.js"></script>
   <script src="js/screens/home.js"></script>
   <script src="js/screens/learn.js"></script>
   <script src="js/screens/levels.js"></script>
@@ -77,6 +95,8 @@
   <script src="js/screens/culture.js"></script>
   <script src="js/screens/calendar.js"></script>
   <script src="js/screens/goals.js"></script>
+  <script src="js/screens/plans.js"></script>
+  <script src="js/screens/shop.js"></script>
   <script src="js/screens/settings.js"></script>
 
   <!-- 7. 起動 -->

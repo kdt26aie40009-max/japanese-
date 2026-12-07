@@ -58,6 +58,7 @@
 
       const root = document.createElement('section');
       root.className = 'screen screen-' + found.screen;
+      root.dataset.screen = found.screen;
       main.replaceChildren(root);
       cleanup = screen.render(root, found.params) || null;
 
@@ -69,6 +70,7 @@
     },
 
     updateNav(active) {
+      Router.active = active;
       document.querySelectorAll('#nav a').forEach((a) => {
         if (a.dataset.nav === active) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');

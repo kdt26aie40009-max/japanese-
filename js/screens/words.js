@@ -117,7 +117,7 @@
           root.innerHTML = `
             ${ui.head(t('words.review'), '#/words')}
             <div class="quiz-top"><span class="quiz-count">${ui.esc(t('quiz.count', { n: i + 1, total: cards.length }))}</span>${ui.bar(i / cards.length, 'bar-primary')}</div>
-            <div class="card flashcard">
+            <div class="card flashcard ${IJC.Shop.value('card') ? 'card-' + IJC.Shop.value('card') : ''}">
               <div class="fc-word">${ui.esc(w.word)}</div>
               <div class="fc-back" hidden>
                 ${w.reading ? `<div class="item-reading">${ui.esc(w.reading)}</div>` : ''}

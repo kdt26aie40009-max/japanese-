@@ -49,13 +49,32 @@
                 <div class="stat"><div class="stat-label">${ui.esc(t('goals.accuracy'))}</div><div class="stat-value">${P.accuracy()}<small>%</small></div></div>
                 <div class="stat"><div class="stat-label">🔥 ${ui.esc(t('home.streak'))}</div><div class="stat-value">${P.streak()}<small> ${ui.esc(t('common.days'))}</small></div></div>
                 <div class="stat"><div class="stat-label">⭐ ${ui.esc(t('home.points'))}</div><div class="stat-value">${st.points}<small> pt</small></div></div>
-                <div class="stat"><div class="stat-label">${ui.esc(t('goals.titleLabel'))}</div><div class="stat-value" style="font-size:1rem">${title ? ui.esc(title.icon) + ' ' + ui.ruby(title.name) : '-'}</div></div>
+                <div class="stat"><div class="stat-label">${ui.esc(t('goals.titleLabel'))}</div><div class="stat-value" style="font-size:1rem">${title ? ui.esc(title.icon + ' ' + IJC.Badges.rankName(title)) : '-'}</div></div>
+                <div class="stat"><div class="stat-label">🪙 ${ui.esc(t('coin.name'))}</div><div class="stat-value">${IJC.Coins.balance()}</div></div>
               </div>
               <div class="row">
                 <a class="btn btn-secondary" href="#/calendar">📅 ${ui.esc(t('calendar.title'))}</a>
                 ${review ? `<a class="btn btn-secondary" href="#/review">🔁 ${ui.esc(t('goals.reviewN', { n: review }))}</a>` : ''}
               </div>
             </div>
+          </div>
+
+          <div class="grid-2 section">
+            <a class="card tile" href="#/plans">
+              <span class="tile-icon" aria-hidden="true">🗓️</span>
+              <span><strong>${ui.esc(t('plans.title'))}</strong><span class="small">${ui.esc(t('goals.plansSub', { n: IJC.Plans.active().length }))}</span></span>
+              <span class="tile-arrow" aria-hidden="true">›</span>
+            </a>
+            <a class="card tile" href="#/shop">
+              <span class="tile-icon" aria-hidden="true">🛍️</span>
+              <span><strong>${ui.esc(t('shop.title'))}</strong><span class="small">🪙 ${IJC.Coins.balance()}</span></span>
+              <span class="tile-arrow" aria-hidden="true">›</span>
+            </a>
+            <a class="card tile" href="#/profile">
+              <span class="tile-icon" aria-hidden="true">${ui.esc(IJC.Shop.value('icon') || '🙂')}</span>
+              <span><strong>${ui.esc(t('profile.title'))}</strong><span class="small">${ui.esc((IJC.Badges.profileTitle() || { name: t('profile.noTitle') }).name)}</span></span>
+              <span class="tile-arrow" aria-hidden="true">›</span>
+            </a>
           </div>
 
           <div class="card section">
@@ -81,18 +100,14 @@
           </div>
 
           <div class="card section">
-            <h2>🏅 ${ui.esc(t('goals.badges'))} <span class="small muted">${Object.keys(st.badges).length} / ${IJC.data.badges.length}</span></h2>
-            <div class="badges">
-              ${IJC.data.badges.map((b) => {
-                const got = st.badges[b.id];
-                return `<div class="badge ${got ? '' : 'locked'}">
-                  <span class="badge-icon" aria-hidden="true">${b.icon}</span>
-                  <strong>${got ? '' : '🔒 '}${ui.ruby(b.name)}</strong>
-                  <span class="small">${ui.ruby(b.desc)}</span>
-                  ${got ? `<span class="small" style="display:block">✓ ${ui.esc(ui.formatDate(got))}</span>` : ''}
-                </div>`;
-              }).join('')}
-            </div>
+            <h2>🏅 ${ui.esc(t('goals.badges'))} <span class="small muted">${IJC.Badges.earned().length} / ${IJC.data.badges.length}</span></h2>
+            ${(() => {
+              // 獲得した新しい順に 6 個、まだなら次に取れそうなもの
+              const got = IJC.Badges.earned().sort((a, b) => (st.badges[b.id] > st.badges[a.id] ? 1 : -1)).slice(0, 6);
+              const next = IJC.data.badges.filter((b) => !st.badges[b.id]).slice(0, 6 - got.length);
+              return `<div class="badges">${got.map((b) => IJC.badgeCard(b, st.badges[b.id])).join('')}${next.map((b) => IJC.badgeCard(b, null)).join('')}</div>`;
+            })()}
+            <div class="section"><a class="btn btn-secondary btn-block" href="#/badges">${ui.esc(t('badges.all'))} →</a></div>
           </div>
 
           <div class="card section">

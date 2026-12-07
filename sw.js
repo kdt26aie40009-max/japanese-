@@ -2,7 +2,7 @@
  * オフライン用の Service Worker（http/https で開いたときだけ動く）。
  * ファイルを追加・変更したら CACHE の番号を上げ、FILES にも追加すること。
  */
-const CACHE = 'ijc-v1';
+const CACHE = 'ijc-v2';
 const FILES = [
   './',
   './index.html',
@@ -11,7 +11,14 @@ const FILES = [
   './css/style.css',
   './js/core/registry.js',
   './js/core/i18n.js',
+  './data/languages.js',
   './i18n/ja.js',
+  './i18n/en.js',
+  './i18n/zh.js',
+  './i18n/ko.js',
+  './i18n/vi.js',
+  './i18n/ne.js',
+  './i18n/id.js',
   './data/levels/level1.js',
   './data/levels/level2.js',
   './data/levels/level3.js',
@@ -19,16 +26,25 @@ const FILES = [
   './data/levels/level5.js',
   './data/levels/level6.js',
   './data/levels/level7.js',
+  './data/levels/level8.js',
+  './data/levels/level9.js',
+  './data/levels/level10.js',
   './data/kana.js',
   './data/culture.js',
   './data/conversations.js',
   './data/easy-dictionary.js',
   './data/badges.js',
   './data/features.js',
+  './data/shop.js',
+  './data/challenges.js',
   './js/core/store.js',
   './js/core/ui.js',
   './js/core/content.js',
+  './js/core/badges.js',
+  './js/core/coins.js',
   './js/core/progress.js',
+  './js/core/plans.js',
+  './js/core/shop.js',
   './js/core/router.js',
   './js/services/speech.js',
   './js/services/ai.js',
@@ -36,6 +52,8 @@ const FILES = [
   './js/services/conversation.js',
   './js/services/reminder.js',
   './js/features/quiz-engine.js',
+  './js/screens/language.js',
+  './js/screens/profile.js',
   './js/screens/home.js',
   './js/screens/learn.js',
   './js/screens/levels.js',
@@ -49,6 +67,8 @@ const FILES = [
   './js/screens/culture.js',
   './js/screens/calendar.js',
   './js/screens/goals.js',
+  './js/screens/plans.js',
+  './js/screens/shop.js',
   './js/screens/settings.js',
   './js/app.js'
 ];

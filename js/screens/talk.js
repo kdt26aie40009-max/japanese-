@@ -55,7 +55,7 @@
               <span class="bubble-who">${ui.ruby(l.who)}</span><span class="text">${ui.ruby(l.text)}</span></div>`).join('')}</div>` : ''}
           <div class="card quiz-card">
             ${s.situation ? `<p class="situation">📍 ${ui.ruby(s.situation)}</p>` : ''}
-            ${s.line ? `<div class="bubble"><span class="bubble-who">${ui.ruby(s.speaker || conv.partner)}</span><span class="text">${ui.ruby(s.line)}${s.en ? `<span class="en" style="display:block">${ui.esc(s.en)}</span>` : ''}</span>${ui.speakBtn(ui.kana(s.line))}</div>` : ''}
+            ${s.line ? `<div class="bubble"><span class="bubble-who">${ui.ruby(s.speaker || conv.partner)}</span><span class="text">${ui.ruby(s.line)}${ui.meaning(s) ? `<span class="en" style="display:block">${ui.esc(ui.meaning(s))}</span>` : ''}</span>${ui.speakBtn(ui.kana(s.line))}</div>` : ''}
             <p class="quiz-q">${ui.esc(t('talk.yourReply'))}</p>
             <div class="choices">${opts.map((c, k) => `<button type="button" class="choice" data-k="${k}">${ui.ruby(c.text)}<span class="mark" aria-hidden="true"></span></button>`).join('')}</div>
             <div class="feedback" aria-live="polite"></div>

@@ -30,7 +30,7 @@
 
       const badges = (r.newBadges || []).length
         ? `<div class="card section"><h2>🏅 ${ui.esc(t('result.newBadges'))}</h2>
-            <div class="badges">${r.newBadges.map((b) => `<div class="badge"><span class="badge-icon" aria-hidden="true">${b.icon}</span><strong>${ui.ruby(b.name)}</strong></div>`).join('')}</div></div>`
+            <div class="badges">${r.newBadges.map((b) => `<div class="badge"><span class="badge-icon" aria-hidden="true">${b.icon}</span><strong>${ui.esc(IJC.Badges.name(b))}</strong></div>`).join('')}</div></div>`
         : '';
 
       const wrong = (r.wrong || []).length

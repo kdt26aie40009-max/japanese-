@@ -32,15 +32,21 @@
       function draw() {
         const s = st.settings;
         const perm = reminder.permission();
+        const lang = IJC.data.languages.find((l) => l.code === (s.lang || 'ja'));
+        const langName = lang ? lang.name : '';
         root.innerHTML = `
           ${ui.head(t('settings.title'), '#/')}
           <div class="card">
             <h2>👀 ${ui.esc(t('settings.display'))}</h2>
             ${sw('furigana', s.furigana, t('settings.furigana'), t('settings.furiganaDesc'))}
             ${sw('meaning', s.meaning, t('settings.meaning'), t('settings.meaningDesc'))}
+          </div>
+
+          <div class="card section">
+            <h2>🌏 ${ui.esc(t('settings.lang'))}</h2>
             <div class="setting">
-              <div class="setting-text"><strong>${ui.esc(t('settings.lang'))}</strong><span class="small muted">${ui.esc(t('settings.langDesc'))}</span></div>
-              <strong>日本語</strong>
+              <div class="setting-text"><strong>${ui.esc(langName)}</strong><span class="small muted">${ui.esc(t('settings.langDesc'))}</span></div>
+              <a class="btn btn-secondary btn-small" href="#/language" data-act="lang">${ui.esc(t('settings.langChange'))}</a>
             </div>
           </div>
 
@@ -98,7 +104,7 @@
             <h2>ℹ️ ${ui.esc(t('settings.about'))}</h2>
             <p>It's Japanese culture　ver. ${ui.esc(IJC.version)}</p>
             <h3>${ui.esc(t('settings.future'))}</h3>
-            <ul class="small muted">${IJC.data.features.filter((f) => !f.enabled).map((f) => `<li>${ui.esc(f.name)}</li>`).join('')}</ul>
+            <ul class="small muted">${IJC.data.features.filter((f) => !f.enabled).map((f) => `<li>${ui.esc(t('feature.' + f.id))}</li>`).join('')}</ul>
           </div>`;
 
         root.querySelectorAll('[data-set]').forEach((el) => el.addEventListener('change', () => {

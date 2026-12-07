@@ -159,6 +159,7 @@
         clearInterval(timer);
         timer = null;
         IJC.Progress.addHistory({ type: 'game', title: t('game.' + params.kind), correct: score, total: count });
+        IJC.Progress.recordGame(score);
         const uniqueMissed = Array.from(new Map(missed.map((m) => [m[0], m])).values());
         root.innerHTML = `
           ${ui.head(t('game.' + params.kind), '#/quiz')}

@@ -1,16 +1,20 @@
 /**
  * 会話練習のシナリオ。
  * place は将来の 3D 街歩きの「場所」と対応させるための ID。
- * steps: { speaker?, line?, en?, situation?, choices: [{ text, ok, hint? }] }
+ * steps: { speaker?, line?, en?, zh?, ko?, vi?, ne?, id?, situation?, choices: [{ text, ok, hint? }] }
+ * subtitle: { en, zh, ko, vi, ne, id }
  */
 IJC.registerData('conversations', [
   {
     id: 'konbini', place: 'konbini', icon: '🏪',
-    title: 'コンビニ', subtitle: { en: 'At a convenience store' },
+    title: 'コンビニ',
+    subtitle: { en: 'At a convenience store', zh: '在便利店', ko: '편의점에서', vi: 'Ở cửa hàng tiện lợi', ne: 'सुविधा पसलमा', id: 'Di minimarket' },
     partner: '{店員|てんいん}',
     steps: [
       {
         line: 'お{弁当|べんとう}、{温|あたた}めますか。', en: 'Shall I heat up your bento?',
+        zh: '便当需要加热吗？', ko: '도시락 데워 드릴까요?', vi: 'Tôi hâm nóng cơm hộp cho quý khách nhé?',
+        ne: 'तपाईंको बेन्तो तताइदिऊँ?', id: 'Bentonya mau dihangatkan?',
         choices: [
           { text: 'はい、お{願|ねが}いします。', ok: true },
           { text: 'いただきます。', hint: '「いただきます」は{食|た}べる{前|まえ}に{言|い}う{言葉|ことば}です。' },
@@ -19,6 +23,8 @@ IJC.registerData('conversations', [
       },
       {
         line: '{袋|ふくろ}はご{利用|りよう}ですか。', en: 'Would you like a bag?',
+        zh: '需要袋子吗？', ko: '봉투 필요하세요?', vi: 'Quý khách có cần túi không?',
+        ne: 'झोला चाहिन्छ?', id: 'Perlu kantong belanja?',
         choices: [
           { text: 'いいえ、{大丈夫|だいじょうぶ}です。', ok: true, hint: 'いらないときは「{大丈夫|だいじょうぶ}です」と{言|い}います。' },
           { text: 'はじめまして。', hint: '{初|はじ}めて{会|あ}った{人|ひと}へのあいさつです。' },
@@ -27,6 +33,8 @@ IJC.registerData('conversations', [
       },
       {
         line: '{全部|ぜんぶ}で580{円|えん}です。', en: 'That will be 580 yen in total.',
+        zh: '一共580日元。', ko: '전부 580엔입니다.', vi: 'Tổng cộng là 580 yên.',
+        ne: 'जम्मा ५८० येन भयो।', id: 'Totalnya 580 yen.',
         choices: [
           { text: 'カードでお{願|ねが}いします。', ok: true },
           { text: 'おやすみなさい。', hint: '{寝|ね}る{前|まえ}のあいさつです。' },
@@ -35,6 +43,8 @@ IJC.registerData('conversations', [
       },
       {
         line: 'ありがとうございました。', en: 'Thank you very much.',
+        zh: '谢谢惠顾。', ko: '감사합니다.', vi: 'Xin cảm ơn quý khách.',
+        ne: 'धेरै धन्यवाद।', id: 'Terima kasih banyak.',
         choices: [
           { text: 'どうも。', ok: true, hint: '{軽|かる}くお{礼|れい}を{言|い}う{言葉|ことば}です。' },
           { text: 'いらっしゃいませ。', hint: 'これは{店員|てんいん}が{言|い}う{言葉|ことば}です。' },
@@ -45,11 +55,14 @@ IJC.registerData('conversations', [
   },
   {
     id: 'restaurant', place: 'restaurant', icon: '🍽️',
-    title: 'レストラン', subtitle: { en: 'At a restaurant' },
+    title: 'レストラン',
+    subtitle: { en: 'At a restaurant', zh: '在餐厅', ko: '레스토랑에서', vi: 'Ở nhà hàng', ne: 'रेस्टुरेन्टमा', id: 'Di restoran' },
     partner: '{店員|てんいん}',
     steps: [
       {
         line: 'いらっしゃいませ。{何名様|なんめいさま}ですか。', en: 'Welcome. How many people?',
+        zh: '欢迎光临。请问几位？', ko: '어서 오세요. 몇 분이세요?', vi: 'Xin chào quý khách. Quý khách đi mấy người ạ?',
+        ne: 'स्वागत छ। कति जना हुनुहुन्छ?', id: 'Selamat datang. Berapa orang?',
         choices: [
           { text: '{二人|ふたり}です。', ok: true },
           { text: '{二|ふた}つです。', hint: '{人|ひと}は「ひとり・ふたり・さんにん」と{数|かぞ}えます。' },
@@ -58,6 +71,8 @@ IJC.registerData('conversations', [
       },
       {
         line: 'ご{注文|ちゅうもん}はお{決|き}まりですか。', en: 'Are you ready to order?',
+        zh: '您决定好点什么了吗？', ko: '주문하시겠어요?', vi: 'Quý khách đã chọn món chưa ạ?',
+        ne: 'अर्डर गर्न तयार हुनुहुन्छ?', id: 'Sudah siap memesan?',
         choices: [
           { text: '{天|てん}ぷらそばをください。', ok: true },
           { text: 'お{会計|かいけい}をお{願|ねが}いします。', hint: 'これは{食|た}べ{終|お}わってから{言|い}います。' },
@@ -66,6 +81,8 @@ IJC.registerData('conversations', [
       },
       {
         line: 'お{飲|の}み{物|もの}はいかがですか。', en: 'Would you like something to drink?',
+        zh: '要喝点什么吗？', ko: '음료는 어떻게 하시겠어요?', vi: 'Quý khách có muốn uống gì không ạ?',
+        ne: 'केही पिउनुहुन्छ?', id: 'Mau pesan minuman?',
         choices: [
           { text: 'お{茶|ちゃ}をください。', ok: true },
           { text: '{天|てん}ぷらです。', hint: '{飲|の}み{物|もの}を{聞|き}いています。' },
@@ -84,7 +101,8 @@ IJC.registerData('conversations', [
   },
   {
     id: 'station', place: 'station', icon: '🚉',
-    title: '{駅|えき}', subtitle: { en: 'At a train station' },
+    title: '{駅|えき}',
+    subtitle: { en: 'At a train station', zh: '在车站', ko: '역에서', vi: 'Ở nhà ga', ne: 'रेल स्टेसनमा', id: 'Di stasiun kereta' },
     partner: '{駅員|えきいん}',
     steps: [
       {
@@ -97,6 +115,8 @@ IJC.registerData('conversations', [
       },
       {
         line: '3{番線|ばんせん}です。あちらの{階段|かいだん}を{上|あ}がってください。', en: 'Platform 3. Please go up those stairs.',
+        zh: '在3号站台。请从那边的楼梯上去。', ko: '3번 승강장입니다. 저쪽 계단으로 올라가세요.', vi: 'Sân ga số 3. Hãy đi lên cầu thang đằng kia.',
+        ne: 'प्लेटफर्म नम्बर ३ हो। त्यहाँको भर्याङ चढेर जानुहोस्।', id: 'Peron 3. Silakan naik tangga di sebelah sana.',
         choices: [
           { text: 'ありがとうございます。', ok: true },
           { text: 'ごめんなさい。', hint: '{教|おし}えてもらったら、お{礼|れい}を{言|い}いましょう。' },
@@ -105,6 +125,8 @@ IJC.registerData('conversations', [
       },
       {
         line: '{次|つぎ}の{電車|でんしゃ}は、10{時|じ}5{分|ふん}に{出|で}ます。', en: 'The next train leaves at 10:05.',
+        zh: '下一班电车10点05分发车。', ko: '다음 전철은 10시 5분에 출발합니다.', vi: 'Chuyến tàu tiếp theo khởi hành lúc 10 giờ 5 phút.',
+        ne: 'अर्को रेल १० बजेर ५ मिनेटमा छुट्छ।', id: 'Kereta berikutnya berangkat pukul 10.05.',
         choices: [
           { text: '10{時|じ}5{分|ふん}ですね。わかりました。', ok: true },
           { text: '5{時|じ}10{分|ぷん}ですね。', hint: 'よく{聞|き}きましょう。「10{時|じ}5{分|ふん}」です。' },
@@ -115,11 +137,14 @@ IJC.registerData('conversations', [
   },
   {
     id: 'hospital', place: 'hospital', icon: '🏥',
-    title: '{病院|びょういん}', subtitle: { en: 'At a clinic' },
+    title: '{病院|びょういん}',
+    subtitle: { en: 'At a clinic', zh: '在诊所', ko: '병원에서', vi: 'Ở phòng khám', ne: 'क्लिनिकमा', id: 'Di klinik' },
     partner: '{医者|いしゃ}',
     steps: [
       {
         line: '{今日|きょう}はどうしましたか。', en: 'What seems to be the problem today?',
+        zh: '今天哪里不舒服？', ko: '오늘은 어디가 불편하세요?', vi: 'Hôm nay bạn bị sao vậy?',
+        ne: 'आज के समस्या छ?', id: 'Hari ini ada keluhan apa?',
         choices: [
           { text: '{頭|あたま}が{痛|いた}いです。', ok: true },
           { text: 'おなかがすきました。', hint: '{病院|びょういん}では、{体|からだ}のどこが{悪|わる}いかを{言|い}います。' },
@@ -128,6 +153,8 @@ IJC.registerData('conversations', [
       },
       {
         line: 'いつからですか。', en: 'Since when?',
+        zh: '从什么时候开始的？', ko: '언제부터요?', vi: 'Từ khi nào?',
+        ne: 'कहिलेदेखि हो?', id: 'Sejak kapan?',
         choices: [
           { text: '{昨日|きのう}の{夜|よる}からです。', ok: true },
           { text: '{頭|あたま}からです。', hint: '「いつ」は{時間|じかん}の{質問|しつもん}です。' },
@@ -136,6 +163,8 @@ IJC.registerData('conversations', [
       },
       {
         line: '{熱|ねつ}はありますか。', en: 'Do you have a fever?',
+        zh: '发烧吗？', ko: '열이 있어요?', vi: 'Bạn có bị sốt không?',
+        ne: 'ज्वरो छ?', id: 'Apakah Anda demam?',
         choices: [
           { text: 'はい、38{度|ど}あります。', ok: true },
           { text: 'はい、{薬|くすり}です。', hint: '{熱|ねつ}について{答|こた}えましょう。' },
@@ -144,6 +173,8 @@ IJC.registerData('conversations', [
       },
       {
         line: 'お{薬|くすり}を{出|だ}しますね。お{大事|だいじ}に。', en: "I'll prescribe some medicine. Take care.",
+        zh: '我给您开些药。请多保重。', ko: '약을 처방해 드릴게요. 몸조리 잘 하세요.', vi: 'Tôi sẽ kê thuốc cho bạn. Mau khỏe nhé.',
+        ne: 'म औषधि दिन्छु। आफ्नो ख्याल राख्नुहोस्।', id: 'Saya beri obat, ya. Semoga lekas sembuh.',
         choices: [
           { text: 'ありがとうございました。', ok: true },
           { text: 'いただきます。', hint: '{食|た}べる{前|まえ}の{言葉|ことば}です。' },
