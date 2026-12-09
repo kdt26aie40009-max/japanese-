@@ -8,8 +8,29 @@
   const t = (k, v) => IJC.t(k, v);
   const STEPS = ['intro', 'examples', 'practice', 'test'];
 
+  /** 似ている文字の比べ方（大きく横に並べる） */
+  function compareBox(item) {
+    const ui = IJC.ui;
+    return `<div class="compare">${item.compare.map((c) => `
+      <div class="compare-cell">
+        <span class="compare-char">${ui.ruby(c.jp)}</span>
+        ${c.reading ? `<span class="item-reading">${ui.esc(c.reading)}</span>` : ''}
+        ${ui.speakBtn(ui.kana(c.jp))}
+        ${ui.meaningHtml(c.hint, 'span')}
+      </div>`).join('<span class="compare-vs" aria-hidden="true">⇔</span>')}</div>`;
+  }
+
   function itemCard(item) {
     const ui = IJC.ui;
+    if (item.compare) {
+      return `
+        <div class="card item-card item-compare">
+          <div class="item-top"><span class="item-jp">${ui.ruby(item.jp)}</span></div>
+          ${compareBox(item)}
+          ${ui.meaningHtml(item.meaning, 'div')}
+          ${item.note ? `<p class="item-note">💡 ${ui.ruby(item.note)}</p>` : ''}
+        </div>`;
+    }
     const speakText = item.speak || ui.kana(item.jp);
     const word = ui.plain(item.jp);
     const reading = item.reading || (item.jp !== ui.kana(item.jp) ? ui.kana(item.jp) : '');
@@ -62,7 +83,8 @@
         const name = STEPS[step];
         root.innerHTML = `
           ${ui.head(stage.title, back)}
-          <p class="small muted" style="margin-top:-10px">${ui.esc(t('levels.levelN', { n: level.order }))}・${ui.ruby(level.title)}</p>
+          <p class="small muted" style="margin-top:-10px">${ui.esc(t('levels.levelN', { n: level.order }))}・${ui.ruby(level.title)}
+            ${stage.subtitle ? `<span class="en">・${ui.esc(ui.meaning(stage.subtitle))}</span>` : ''}</p>
           <ol class="stepper">
             ${STEPS.map((s, i) => `<li><button type="button" data-step="${i}" class="${done[s] ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>
               <span class="step-n">${done[s] ? '✓' : i + 1}</span>${ui.esc(t('stage.step.' + s))}</button></li>`).join('')}
@@ -91,7 +113,10 @@
           <div class="card">
             <h2>📖 ${ui.esc(t('stage.step.intro'))}</h2>
             <ul class="intro-list">
-              ${(stage.intro || []).map((p) => `<li>${ui.ruby(p.text)}${p.en ? `<span class="en">${ui.esc(p.en)}</span>` : ''}</li>`).join('')}
+              ${(stage.intro || []).map((p) => {
+                const tr = ui.meaning(p);
+                return `<li>${ui.ruby(p.text)}${tr ? `<span class="en">${ui.esc(tr)}</span>` : ''}</li>`;
+              }).join('')}
             </ul>
           </div>
           <div class="section"><button type="button" class="btn btn-primary btn-block" data-act="next">${ui.esc(t('stage.toExamples'))} →</button></div>`;

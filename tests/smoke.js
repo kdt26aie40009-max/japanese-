@@ -103,12 +103,33 @@
   IJC.Router.refresh();
   await sleep(30);
 
+  await step('はじめて使うとき：言語選択（7 言語）→ 日本語', async () => {
+    await go('/language');
+    const n = $$('.lang-btn').length;
+    if (n !== 7) throw new Error('languages ' + n);
+    click('[data-lang="ja"]');
+    await sleep(30);
+    return IJC.Store.state.settings.lang === 'ja' && location.hash === '#/' && document.documentElement.lang === 'ja';
+  });
+
+  await step('開発者向け：Ctrl 3 回で全ステージを一時的に開く／戻す', async () => {
+    const press = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control' }));
+    press(); press(); press();
+    await sleep(20);
+    const on = IJC.devUnlock === true && IJC.Progress.isUnlocked('L10-s1') && document.body.classList.contains('dev-unlock');
+    press(); press(); press();
+    await sleep(20);
+    const off = !IJC.devUnlock && !IJC.Progress.isUnlocked('L1-s2') && !IJC.Store.state.settings.unlockAll;
+    return on && off;
+  });
+
   await step('教材データに不備がない', () => IJC.Content.problems.length === 0 || IJC.Content.problems.join(' / '));
   await step('教材の数', () => `${IJC.data.levels.length} レベル / ${IJC.Content.stages.length} ステージ / ${Object.keys(IJC.Content.questions).length} 問`);
 
   // すべての画面を開く
   const routes = ['/', '/learn', '/levels', '/level/L1', '/quiz', '/review', '/words', '/talk', '/easy',
-    '/culture', '/culture/onigiri', '/calendar', '/goals', '/settings', '/result', '/game/hiragana', '/talk/konbini'];
+    '/culture', '/culture/onigiri', '/calendar', '/goals', '/settings', '/result', '/game/hiragana', '/talk/konbini',
+    '/language', '/profile', '/badges', '/plans', '/plans/new', '/shop'];
   for (const r of routes) {
     await step(`画面を開く ${r}`, async () => {
       await go(r);
@@ -144,8 +165,9 @@
     const txt = await playStage(L1, L1.stages[0], true);
     if (!/合格/.test(txt)) throw new Error('pass message missing');
     if (!IJC.Progress.isCleared('L1-s1')) throw new Error('not cleared');
-    if (!IJC.Progress.isUnlocked('L1-s2')) throw new Error('next not unlocked');
-    if (!$('a[href="#/stage/L1/s2"]')) throw new Error('next button missing');
+    const nx = L1.stages[1];
+    if (!IJC.Progress.isUnlocked(nx.key)) throw new Error('next not unlocked');
+    if (!$(`a[href="#/stage/L1/${nx.id}"]`)) throw new Error('next button missing');
   });
 
   await step('バッジ獲得（はじめの一歩・満点）', () =>
@@ -155,7 +177,8 @@
     await go('/');
     assertClean('home');
     const txt = screenText();
-    return /つづきから/.test(txt) && /カタカナ/.test(txt) && IJC.Progress.todayLog().answered > 0;
+    const next = IJC.Progress.nextStage();
+    return /つづきから/.test(txt) && txt.includes(ui.plain(next.stage.title)) && IJC.Progress.todayLog().answered > 0;
   });
 
   // すべてのステージを開いて、全問題を画面から解く
@@ -164,7 +187,7 @@
     const sw = $('[data-set="unlockAll"]');
     sw.checked = true;
     sw.dispatchEvent(new Event('change'));
-    return IJC.Store.state.settings.unlockAll && IJC.Progress.isUnlocked('L7-s2');
+    return IJC.Store.state.settings.unlockAll && IJC.Progress.isUnlocked('L10-s2');
   });
 
   for (const { level, stage } of IJC.Content.stages) {
@@ -176,6 +199,21 @@
   }
 
   await step('すべてのレベルクリアのバッジ', () => !!IJC.Store.state.badges['all-clear']);
+
+  await step('称号は約 100 種類・ID の重複なし', () => {
+    const ids = IJC.data.badges.map((b) => b.id);
+    if (new Set(ids).size !== ids.length) throw new Error('duplicate badge id');
+    return (ids.length >= 95 && ids.length <= 110) || 'count ' + ids.length;
+  });
+
+  await step('称号 1 個 = 10 コイン・毎日の目標でコイン', () => {
+    const st = IJC.Store.state;
+    const n = Object.keys(st.badges).length;
+    const fromBadges = st.coinLog.filter((c) => c.reason.type === 'badge').reduce((s, c) => s + c.amount, 0);
+    if (fromBadges !== n * 10) throw new Error(`badges ${n} coins ${fromBadges}`);
+    if (!st.coinLog.some((c) => c.reason.type === 'dailyGoal')) throw new Error('no daily goal coin');
+    return st.coins.earned > 0 && st.coins.purchased === 0;
+  });
 
   // クイズ
   await step('クイズ（ミックス）', async () => {
@@ -232,8 +270,18 @@
   await step('学習画面の「＋単語帳」', async () => {
     await go('/stage/L3/s1/examples');
     const b = $('[data-add-word]');
+    const word = b.dataset.addWord;
     b.click();
-    return IJC.Store.state.words.some((w) => w.word === '日') && b.disabled;
+    return IJC.Store.state.words.some((w) => w.word === word) && b.disabled;
+  });
+
+  await step('似ている文字：大きな選択肢・比べる表示', async () => {
+    const st = IJC.Content.stages.find(({ stage }) => (stage.items || []).some((it) => it.compare));
+    if (!st) throw new Error('no compare stage');
+    await go(`/stage/${st.level.id}/${st.stage.id}/examples`);
+    if (!$('.compare .compare-char')) throw new Error('compare not rendered');
+    await go('/stage/L1/s1/practice');
+    return !!$('.choices.char-choices') || 'char-choices missing';
   });
 
   // 文化
@@ -241,7 +289,8 @@
     await go('/culture');
     click('[data-f="food"]');
     const n = $$('.culture-card').length;
-    if (n !== 3) throw new Error('food count ' + n);
+    const want = IJC.data.culture.items.filter((x) => x.category === 'food').length;
+    if (n !== want || n < 1) throw new Error('food count ' + n);
     await go('/culture/ramen');
     click('[data-act="fav"]');
     await go('/culture');
@@ -313,6 +362,140 @@
     sw2.checked = true;
     sw2.dispatchEvent(new Event('change'));
     return off && !document.body.classList.contains('no-furigana');
+  });
+
+  // ---------- 学習計画・コイン ----------
+  async function answerQuizMix() {
+    await go('/quiz/mix');
+    for (let i = 0; i < 10; i++) {
+      const choice = $$('.quiz-card .choice')[0];
+      if (choice) choice.click();
+      else {
+        while ($('.order-pool .tile-btn')) click('.order-pool .tile-btn');
+        click('[data-act="check"]');
+      }
+      click('.feedback [data-act="next"]');
+    }
+    await sleep(30);
+  }
+
+  await step('学習計画：コインを使って作成 → 達成 → 報酬を受け取る', async () => {
+    const st = IJC.Store.state;
+    const before = st.coins.earned;
+    await go('/plans/new');
+    const f = $('[data-form]');
+    f.days.value = '1';
+    f.questions.value = '20';
+    f.bet.value = '20';
+    f.bet.dispatchEvent(new Event('input', { bubbles: true }));
+    const pv = $('[data-preview]').textContent;
+    if (!/20/.test(pv)) throw new Error('preview missing bet');
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+    await sleep(30);
+    const plan = st.plans[0];
+    if (!plan || plan.status !== 'active' || plan.bet !== 20) throw new Error('plan not created');
+    if (st.coins.earned !== before - 20) throw new Error('bet not taken');
+    await answerQuizMix();
+    await answerQuizMix();
+    if (plan.status !== 'achieved') throw new Error('not achieved: ' + plan.status + ' ' + IJC.Plans.answeredIn(plan));
+    const mid = st.coins.earned;
+    await go('/plans');
+    click(`[data-claim="${plan.id}"]`);
+    return plan.status === 'claimed' && st.coins.earned >= mid + 20 + plan.reward;
+  });
+
+  await step('学習計画：未達成なら半分戻る・購入コインは使えない', async () => {
+    const st = IJC.Store.state;
+    const r = IJC.Plans.create({ days: 3, questions: 100, bet: 10, stage: '', badge: '', memo: 'test' });
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    const before = st.coins.earned;
+    r.plan.start = '2000-01-01';
+    r.plan.end = '2000-01-03';
+    IJC.Plans.evaluate();
+    if (r.plan.status !== 'failed' || st.coins.earned !== before + 5) throw new Error('refund wrong ' + r.plan.status);
+    // 購入コインだけでは計画に使えない
+    const saveE = st.coins.earned;
+    st.coins.earned = 0;
+    st.coins.purchased = 500;
+    const err = IJC.Plans.validate({ days: 3, questions: 50, bet: 10 });
+    st.coins.earned = saveE;
+    st.coins.purchased = 0;
+    return !!err && err.key === 'plans.err.bet';
+  });
+
+  await step('報酬の計算：上限・コインなし計画', () => {
+    const big = IJC.Plans.reward({ bet: 100, questions: 5000, days: 30 });
+    const zero = IJC.Plans.reward({ bet: 0, questions: 10, days: 3 });
+    const normal = IJC.Plans.reward({ bet: 50, questions: 100, days: 7 });
+    return big.value === 100 && zero.random && zero.min === 5 && zero.max === 10 && normal.value === 25;
+  });
+
+  // ---------- ショップ・プロフィール ----------
+  await step('ショップ：交換 → 装備（アイコン・テーマ）→ 外す', async () => {
+    const st = IJC.Store.state;
+    const before = IJC.Coins.balance();
+    await go('/shop');
+    click('[data-buy="icon-cat"]');
+    if (!IJC.Shop.owns('icon-cat') || IJC.Coins.balance() !== before - 20) throw new Error('buy failed');
+    if (IJC.Shop.value('icon') !== '🐱') throw new Error('not equipped');
+    click('[data-tab="theme"]');
+    click('[data-buy="theme-sakura"]');
+    if (document.body.dataset.theme !== 'sakura') throw new Error('theme not applied');
+    click('[data-unequip="theme"]');
+    if (document.body.dataset.theme) throw new Error('theme not removed');
+    click('[data-tab="owned"]');
+    assertClean('shop');
+    return $$('.shop-item').length === 2 && st.coinLog.some((c) => c.reason.type === 'shop');
+  });
+
+  await step('プロフィール：称号を選ぶ → ホームに表示', async () => {
+    await go('/profile');
+    const btn = $$('[data-title]').find((b) => b.dataset.title.startsWith('badge:'));
+    btn.click();
+    const name = IJC.Badges.profileTitle().name;
+    await go('/');
+    return screenText().includes(name) && screenText().includes('🐱');
+  });
+
+  await step('称号の一覧：絞り込み', async () => {
+    await go('/badges');
+    const all = $$('.badge').length;
+    click('[data-f="got"]');
+    const got = $$('.badge').length;
+    return all === IJC.data.badges.length && got === IJC.Badges.earned().length && got > 0;
+  });
+
+  // ---------- 多言語 ----------
+  await step('画面の文言：7 言語すべてに訳がある', () => {
+    const cov = IJC.i18n.coverage();
+    const langs = IJC.i18n.languages();
+    if (langs.length !== 7) throw new Error('loaded ' + langs.join(','));
+    return Object.keys(cov).length === 0 || JSON.stringify(cov).slice(0, 600);
+  });
+
+  for (const lang of IJC.data.languages) {
+    await step(`表示言語 ${lang.code}：主な画面`, async () => {
+      await go('/language');
+      click(`[data-lang="${lang.code}"]`);
+      await sleep(20);
+      if (document.documentElement.lang !== lang.html) throw new Error('html lang ' + document.documentElement.lang);
+      if ($('#nav a span:last-child').textContent.trim() !== IJC.t('nav.home')) throw new Error('nav not translated');
+      for (const r of ['/', '/learn', '/levels', '/level/L1', '/stage/L1/s1', '/culture', '/culture/onigiri', '/goals', '/plans', '/plans/new', '/shop', '/profile', '/badges', '/settings']) {
+        await go(r);
+        assertClean(`${lang.code} ${r}`);
+      }
+      // 教材の意味が選んだ言語で出る
+      await go('/stage/L1/s1');
+      const want = IJC.i18n.pick(IJC.Content.level('L1').stages.find((s) => s.id === 's1').intro[0]);
+      return screenText().includes(want) || 'intro translation missing';
+    });
+  }
+
+  await step('日本語に戻す', async () => {
+    await go('/language');
+    click('[data-lang="ja"]');
+    await sleep(20);
+    return IJC.i18n.lang === 'ja' && $('#nav a').textContent.includes('ホーム');
   });
 
   await step('データを消す', async () => {

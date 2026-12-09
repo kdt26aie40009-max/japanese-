@@ -4,6 +4,12 @@
 
   const t = (k, v) => IJC.t(k, v);
 
+  /** 種類の名前（data/culture.js の name。なければ i18n） */
+  function catName(c) {
+    if (!c) return '';
+    return c.name ? IJC.i18n.pickUi(c.name) : t('culture.cat.' + c.id);
+  }
+
   function isFav(id) {
     return IJC.Store.state.favorites.culture.includes(id);
   }
@@ -33,18 +39,18 @@
           ${ui.head(t('cat.culture'), '#/')}
           <div class="tabs" role="group" aria-label="${ui.esc(t('culture.filter'))}">
             <button type="button" class="tab" data-f="all" aria-pressed="${filter === 'all'}">${ui.esc(t('common.all'))}</button>
-            ${data.categories.map((c) => `<button type="button" class="tab" data-f="${c.id}" aria-pressed="${filter === c.id}">${c.icon} ${ui.esc(t('culture.cat.' + c.id))}</button>`).join('')}
+            ${data.categories.map((c) => `<button type="button" class="tab" data-f="${c.id}" aria-pressed="${filter === c.id}">${c.icon} ${ui.esc(catName(c))}</button>`).join('')}
             <button type="button" class="tab" data-f="fav" aria-pressed="${filter === 'fav'}">★ ${ui.esc(t('common.favorite'))}</button>
           </div>
           ${items.length ? `<div class="grid">${items.map((x) => {
             const cat = data.categories.find((c) => c.id === x.category);
             return `
             <a class="card culture-card" href="#/culture/${x.id}">
-              <div class="culture-art" style="--art:${cat ? cat.color : ''}" aria-hidden="true">${x.icon}</div>
+              <div class="culture-art" style="--art:${cat ? cat.color : ''}" aria-hidden="true">${x.image ? `<img src="${ui.esc(x.image)}" alt="" loading="lazy">` : x.icon}</div>
               <div class="body">
                 <h2>${ui.ruby(x.title)}</h2>
                 <div class="row" style="gap:6px;margin-top:6px">
-                  <span class="chip">${cat ? cat.icon : ''} ${ui.esc(t('culture.cat.' + x.category))}</span>
+                  <span class="chip">${cat ? cat.icon : ''} ${ui.esc(catName(cat))}</span>
                   ${read.includes(x.id) ? `<span class="chip chip-ok">✓ ${ui.esc(t('culture.read'))}</span>` : ''}
                   ${isFav(x.id) ? `<span class="chip">★</span>` : ''}
                 </div>
@@ -89,9 +95,9 @@
 
       root.innerHTML = `
         ${ui.head(x.title, '#/culture')}
-        <div class="culture-hero" style="--art:${cat ? cat.color : ''}" role="img" aria-label="${ui.esc(ui.plain(x.title))}">${x.icon}</div>
+        <div class="culture-hero" style="--art:${cat ? cat.color : ''}" role="img" aria-label="${ui.esc(ui.plain(x.title))}">${x.image ? `<img src="${ui.esc(x.image)}" alt="">` : x.icon}</div>
         <div class="row" style="margin-bottom:12px">
-          <span class="chip">${cat ? cat.icon : ''} ${ui.esc(t('culture.cat.' + x.category))}</span>
+          <span class="chip">${cat ? cat.icon : ''} ${ui.esc(catName(cat))}</span>
           <span class="spacer"></span>
           <span data-fav-box>${favBtn()}</span>
         </div>

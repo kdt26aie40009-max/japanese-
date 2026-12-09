@@ -471,3 +471,154 @@ a.stage-row:hover { border-color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* =========================================================
+   追加機能（言語・コイン・称号・計画・ショップ・テーマ）
+   ========================================================= */
+input[type="number"], input[type="date"] {
+  font: inherit; padding: 8px 12px; min-height: var(--tap);
+  border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+}
+input[type="range"] { accent-color: var(--primary); min-height: 32px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 700; font-size: .92rem; margin-bottom: 6px; padding: 0; }
+.inline-field { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
+.inline-field input { width: 84px; }
+.grow { flex: 1; min-width: 0; }
+
+/* 開発者モード（Ctrl ×3）中の目印 */
+body.dev-unlock .brand::after {
+  content: "DEV"; font-size: .7rem; font-weight: 800; color: #fff; background: #6a3fb5;
+  padding: 1px 6px; border-radius: 6px; margin-left: 4px;
+}
+
+/* 言語選択 */
+.lang-intro { text-align: center; }
+.lang-intro.first { padding: 28px 20px; }
+.lang-intro h1 { margin: 10px 0 6px; }
+.brand-mark.big { width: 60px; height: 60px; font-size: 32px; border-radius: 16px; margin: 0 auto; }
+.lang-ask { font-size: 1.15rem; font-weight: 700; line-height: 1.6; margin: 6px 0; }
+.lang-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.lang-btn {
+  position: relative; min-height: 72px; padding: 12px 18px; border-radius: 14px; text-align: left;
+  border: 2px solid var(--line); background: #fff; cursor: pointer; font: inherit; color: var(--ink);
+  display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow);
+}
+.lang-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.lang-btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.lang-name { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.lang-sub { font-size: .85rem; color: var(--muted); }
+.lang-check { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; color: var(--primary); font-weight: 800; }
+
+/* プロフィール */
+.hero-top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.profile-mini {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line); text-decoration: none; color: var(--ink);
+  min-width: 240px; max-width: 100%;
+}
+.profile-mini:hover { border-color: var(--muted); }
+.profile-mini .avatar {
+  width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  font-size: 1.7rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); flex: none;
+}
+.profile-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.4; }
+.profile-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-mini.big { padding: 22px; gap: 18px; }
+.profile-mini.big .avatar { width: 84px; height: 84px; font-size: 3rem; }
+.profile-mini.big .profile-text strong { font-size: 1.25rem; white-space: normal; }
+.coin-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 99px;
+  background: #fff7dc; border: 1px solid #f0d58e; color: #7a5200; font-weight: 800; white-space: nowrap;
+}
+.coin-big { font-size: 1.5rem; font-weight: 800; color: #7a5200; }
+.coin-bar { align-items: center; }
+.title-options { display: flex; flex-wrap: wrap; gap: 8px; max-height: 260px; overflow: auto; padding: 2px; }
+.plus { color: var(--ok); }
+.minus { color: var(--ng); }
+.stat-link { text-decoration: none; color: var(--ink); }
+.stat-link:hover { border-color: var(--muted); }
+
+/* 称号の段階 */
+.badge.tier-2:not(.locked) { border-color: #b9c3cf; background: #f5f7fa; }
+.badge.tier-3:not(.locked) { border-color: #e2c26b; background: #fffaea; }
+.badge.tier-4:not(.locked) { border-color: #c23b22; background: #fff3ef; }
+
+/* 今日のチャレンジ */
+.challenge { display: flex; gap: 14px; align-items: center; }
+.challenge-icon { font-size: 2rem; }
+.challenge .bar { margin: 6px 0 2px; }
+.challenge.done { background: var(--ok-soft); border-color: #b5dcc6; }
+
+/* ショップ */
+.shop-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.shop-item { display: flex; gap: 14px; align-items: flex-start; }
+.shop-item.owned { border-color: #b5dcc6; }
+.shop-art {
+  width: 72px; height: 72px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  font-size: 2.2rem; background: var(--surface-2); border: 1px solid var(--line);
+}
+.shop-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.theme-swatch[data-swatch="sakura"] { background: #fde3ea; border-color: #d4537a; }
+.theme-swatch[data-swatch="matcha"] { background: #e6f1da; border-color: #4f7d32; }
+.theme-swatch[data-swatch="ocean"] { background: #dff0fa; border-color: #1f6f9f; }
+.theme-swatch[data-swatch="fuji"] { background: #ece4f7; border-color: #6a4c9c; }
+.mini-card {
+  width: 46px; height: 56px; border-radius: 8px; display: grid; place-items: center;
+  font-size: 1.4rem; font-weight: 800; border: 1px solid var(--line); background: #fff;
+}
+
+/* 単語カードのデザイン（ショップ） */
+.card-washi { background: #fbf6ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 20h40M20 0v40' stroke='%23efe4cc' stroke-width='1'/%3E%3C/svg%3E"); border-color: #d9c9a3; }
+.card-sakura { background: linear-gradient(160deg, #fff 40%, #ffe4ec); border-color: #f2a7bd; }
+.card-ink { background: #22252c; color: #fff; border-color: #22252c; }
+.card-ink .item-reading, .card-ink rt { color: #c9d5ea; }
+.flashcard.card-ink .btn-secondary { color: var(--ink); }
+
+/* 学習画面のテーマ（ショップ） */
+body[data-theme="sakura"] { --primary: #c2185b; --primary-dark: #8e1243; --primary-soft: #fde3ea; --bg: #fff6f8; }
+body[data-theme="matcha"] { --primary: #4f7d32; --primary-dark: #3a5d24; --primary-soft: #e6f1da; --bg: #f6f9f0; }
+body[data-theme="ocean"] { --primary: #1f6f9f; --primary-dark: #154e71; --primary-soft: #dff0fa; --bg: #f2f8fc; }
+body[data-theme="fuji"] { --primary: #6a4c9c; --primary-dark: #4d3673; --primary-soft: #ece4f7; --bg: #f8f5fc; }
+
+/* 学習計画 */
+.plan-card .row { margin-bottom: 4px; }
+.plan-card.status-achieved { border-color: var(--ok); }
+.plan-memo { margin: 4px 0; }
+.plan-targets { list-style: none; padding: 0; margin: 6px 0 10px; }
+.plan-targets li { padding: 2px 0; }
+.plan-form label.field select, .plan-form label.field input[type="text"] { margin-top: 4px; }
+.plan-preview { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.plan-preview h3 { margin-bottom: 8px; }
+.pv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.pv dt { font-weight: 700; color: var(--muted); font-size: .9rem; }
+.pv dd { margin: 0; }
+@media (max-width: 520px) { .pv { grid-template-columns: 1fr; } .pv dd { margin-bottom: 6px; } }
+.rules summary { cursor: pointer; }
+.fb[hidden] { display: none; }
+
+/* JLPT の目安 */
+.chip-jlpt { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* 似ている文字を見分けやすく（大きな字・はっきりした字形） */
+.choices.char-choices { grid-template-columns: repeat(2, 1fr); }
+.choices.char-choices .choice {
+  justify-content: center; min-height: 84px; font-size: 2.3rem; font-weight: 700; line-height: 1.2;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+}
+.choices.char-choices .choice .mark { margin-left: 8px; font-size: .9rem; }
+.choice { font-size: 1.15rem; }
+.compare { display: flex; align-items: stretch; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.compare-cell {
+  flex: 1; min-width: 120px; max-width: 220px; text-align: center; border: 2px solid var(--line);
+  border-radius: 12px; padding: 10px; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.compare-char { font-size: 3.4rem; font-weight: 700; line-height: 1.2; }
+.compare-vs { align-self: center; font-size: 1.4rem; color: var(--muted); }
+.compare-cell .meaning { font-size: .9rem; }
+.hero > *, .hero-top > * { min-width: 0; }
+@media (max-width: 720px) {
+  .hero-top { display: grid; gap: 12px; }
+  .profile-mini { min-width: 0; width: 100%; }
+}
+.passage { white-space: pre-line; }

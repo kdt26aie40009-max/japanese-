@@ -25,9 +25,12 @@
       return !!(S().stages[key] && S().stages[key].cleared);
     },
 
-    /** 前のステージをクリアすると次が開く（設定ですべて開くこともできる） */
+    /**
+     * 前のステージをクリアすると次が開く（設定ですべて開くこともできる）。
+     * IJC.devUnlock は開発者向けの一時的な全解放（Ctrl キー 3 回。保存しない）
+     */
     isUnlocked(key) {
-      if (S().settings.unlockAll) return true;
+      if (S().settings.unlockAll || IJC.devUnlock) return true;
       const i = C().stageIndex(key);
       if (i <= 0) return i === 0;
       return Progress.isCleared(C().stages[i - 1].stage.key);
@@ -82,7 +85,63 @@
         st.points += POINT_CORRECT;
       }
       IJC.Store.save();
-      Progress.checkBadges();
+      Progress.afterActivity();
+    },
+
+    /** タイムアタックの記録 */
+    recordGame(score) {
+      const st = S();
+      st.stats.gameBest = Math.max(st.stats.gameBest || 0, score);
+      const d = IJC.Store.day(ui().today());
+      d.game = Math.max(d.game || 0, score);
+      IJC.Store.save();
+      return Progress.afterActivity();
+    },
+
+    /** 学習のあとにまとめて確認する：毎日の目標・今日のチャレンジ・学習計画・称号 */
+    afterActivity() {
+      Progress.checkDailyGoal();
+      Progress.checkChallenge();
+      IJC.Plans.evaluate();
+      const earned = Progress.checkBadges();
+      if (earned.length) IJC.Plans.evaluate();   // 称号が目標の計画
+      return earned;
+    },
+
+    /** 毎日の目標を達成したら 1〜3 コイン（1 日 1 回） */
+    checkDailyGoal() {
+      const st = S();
+      const d = IJC.Store.day(ui().today());
+      const goal = st.settings.dailyGoal;
+      if (d.goalDone || d.answered < goal) return;
+      d.goalDone = true;
+      st.stats.dailyGoals = (st.stats.dailyGoals || 0) + 1;
+      IJC.Store.save();
+      const coins = IJC.Coins.RULES.dailyGoal[goal] || 1;
+      IJC.Coins.add(coins, { type: 'dailyGoal' });
+    },
+
+    /** 今日のチャレンジ（日付で決まる） */
+    todayChallenge() {
+      const list = IJC.data.challenges || [];
+      if (!list.length) return null;
+      const key = ui().today();
+      let h = 0;
+      for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      const def = list[h % list.length];
+      const d = S().log[key] || {};
+      return { def, now: Math.min(d[def.metric] || 0, def.value), done: d.challenge === def.id };
+    },
+
+    checkChallenge() {
+      const c = Progress.todayChallenge();
+      if (!c || c.done) return;
+      const d = IJC.Store.day(ui().today());
+      if ((d[c.def.metric] || 0) < c.def.value) return;
+      d.challenge = c.def.id;
+      S().stats.challenges = (S().stats.challenges || 0) + 1;
+      IJC.Store.save();
+      IJC.Coins.add(c.def.reward, { type: 'challenge' });
     },
 
     /** 確認テストの結果を記録 */
@@ -105,7 +164,10 @@
         st.points += POINT_STAGE;
         IJC.Store.day(ui().today()).stages++;
       }
-      if (total > 0 && correct === total) st.stats.perfect++;
+      if (total > 0 && correct === total) {
+        st.stats.perfect++;
+        IJC.Store.day(ui().today()).perfect = (IJC.Store.day(ui().today()).perfect || 0) + 1;
+      }
 
       Progress.addHistory({
         type: 'stage',
@@ -117,7 +179,7 @@
       const i = C().stageIndex(key);
       const next = C().stages[i + 1] || null;
       const nextUnlocked = next && Progress.isUnlocked(next.stage.key) ? next : null;
-      const newBadges = Progress.checkBadges();
+      const newBadges = Progress.afterActivity();
 
       return { passed, newlyCleared, pct, next: nextUnlocked, newBadges };
     },
@@ -143,8 +205,23 @@
       } else {
         st[name] = (st[name] || 0) + (value || 1);
       }
+      // 今日のチャレンジ用に、その日の回数も数える
+      const dayName = { talkCompleted: 'talk', wordsReviewed: 'words' }[name];
+      if (dayName) {
+        const d = IJC.Store.day(ui().today());
+        d[dayName] = (d[dayName] || 0) + (value || 1);
+      }
       IJC.Store.save();
-      return Progress.checkBadges();
+      return Progress.afterActivity();
+    },
+
+    /** 復習で正解した数（今日のチャレンジ用） */
+    recordReview(ok) {
+      if (!ok) return;
+      const d = IJC.Store.day(ui().today());
+      d.review = (d.review || 0) + 1;
+      IJC.Store.save();
+      Progress.checkChallenge();
     },
 
     /** 連続学習日数（今日まだなら昨日から数える） */
@@ -207,6 +284,7 @@
       return out;
     },
 
+    /** ランク（ポイントで決まる） */
     title() {
       const titles = IJC.data.titles.slice().sort((a, b) => b.min - a.min);
       const p = S().points;
@@ -215,14 +293,23 @@
 
     metrics() {
       const st = S();
+      const totals = Progress.totals();
       return {
         stagesCleared: Progress.clearedCount(),
         streak: Progress.streak(),
-        correctTotal: Progress.totals().correct,
+        studyDays: Object.values(st.log).filter((e) => e.answered > 0).length,
+        answeredTotal: totals.answered,
+        correctTotal: totals.correct,
+        accuracy: totals.answered ? (totals.correct / totals.answered) * 100 : 0,
         perfect: st.stats.perfect || 0,
+        wordsAdded: st.words.length,
         wordsReviewed: st.stats.wordsReviewed || 0,
         cultureRead: (st.stats.cultureRead || []).length,
-        talkCompleted: st.stats.talkCompleted || 0
+        talkCompleted: st.stats.talkCompleted || 0,
+        gameBest: st.stats.gameBest || 0,
+        dailyGoals: st.stats.dailyGoals || 0,
+        plansCompleted: st.stats.plansCompleted || 0,
+        challenges: st.stats.challenges || 0
       };
     },
 
@@ -232,10 +319,11 @@
         const level = C().level(r.level);
         return !!level && Progress.levelStatus(level).done;
       }
+      if (r.type === 'accuracy') return m.answeredTotal >= r.min && m.accuracy >= r.value;
       return (m[r.type] || 0) >= (r.value || 1);
     },
 
-    /** 新しく条件を満たしたバッジを付与し、通知する */
+    /** 新しく条件を満たした称号を付与し、通知する（1 個 = 10 コイン） */
     checkBadges() {
       const st = S();
       const m = Progress.metrics();
@@ -248,8 +336,15 @@
         }
       });
       if (earned.length) {
+        const per = IJC.Coins.RULES.badge;
+        st.coins.earned += per * earned.length;
+        earned.forEach((b) => IJC.Coins.log(per, 'earned', { type: 'badge', id: b.id }));
         IJC.Store.save();
-        earned.forEach((b) => ui().toast(`${b.icon} ${IJC.t('badge.got')}：${ui().plain(b.name)}`, 3200));
+        if (earned.length <= 3) {
+          earned.forEach((b) => ui().toast(`${b.icon} ${IJC.t('badge.got')}：${IJC.Badges.name(b)}（🪙+${per}）`, 3200));
+        } else {
+          ui().toast(`🏅 ${IJC.t('badge.gotMany', { n: earned.length })}（🪙+${per * earned.length}）`, 3600);
+        }
       }
       return earned;
     }

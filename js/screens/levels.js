@@ -4,6 +4,11 @@
 
   const t = (k, v) => IJC.t(k, v);
 
+  /** JLPT の目安（模擬試験は今後） */
+  function jlptChip(level) {
+    return level.jlpt ? `<span class="chip chip-jlpt" title="${IJC.ui.esc(t('levels.jlptNote'))}">JLPT ${IJC.ui.esc(level.jlpt)}</span>` : '';
+  }
+
   IJC.screens.levels = {
     nav: 'learn',
     title: () => t('levels.title'),
@@ -25,8 +30,9 @@
         const inner = `
           <span class="level-num" aria-hidden="true"><span><small>Lv</small>${level.order}</span></span>
           <span class="level-body">
-            <span class="row" style="gap:8px"><h2>${ui.ruby(level.title)}</h2>${status}</span>
+            <span class="row" style="gap:8px"><h2>${ui.ruby(level.title)}</h2>${jlptChip(level)}${status}</span>
             <span class="small muted">${ui.ruby(level.description)}</span>
+            ${level.summary ? `<span class="small en">${ui.esc(ui.meaning(level.summary))}</span>` : ''}
             ${ui.bar(s.total ? s.cleared / s.total : 0)}
             <span class="small muted">${ui.esc(t('levels.progress', { n: s.cleared, total: s.total }))}</span>
           </span>`;
@@ -85,7 +91,9 @@
       root.innerHTML = `
         ${ui.head(t('levels.levelN', { n: level.order }) + '　' + level.title, '#/levels')}
         <div class="card">
-          <p>${ui.ruby(level.description)}</p>
+          <p>${ui.ruby(level.description)} ${jlptChip(level)}</p>
+          ${level.summary ? `<p class="en">${ui.esc(ui.meaning(level.summary))}</p>` : ''}
+          ${level.jlpt ? `<p class="small muted">${ui.esc(t('levels.jlptNote'))}</p>` : ''}
           <strong class="small">${ui.esc(t('levels.topics'))}</strong>
           <ul class="topics">${(level.topics || []).map((x) => `<li>${ui.ruby(x)}</li>`).join('')}</ul>
           <div style="margin-top:12px">${ui.bar(s.total ? s.cleared / s.total : 0)}

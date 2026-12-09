@@ -15,6 +15,7 @@
   /** 画面の一覧（URL → 画面） */
   const ROUTES = [
     ['/', 'home'],
+    ['/language', 'language'],
     ['/learn', 'learn'],
     ['/levels', 'levels'],
     ['/level/:levelId', 'level'],
@@ -33,20 +34,64 @@
     ['/culture/:id', 'cultureDetail'],
     ['/calendar', 'calendar'],
     ['/goals', 'goals'],
+    ['/badges', 'badges'],
+    ['/profile', 'profile'],
+    ['/plans', 'plans'],
+    ['/plans/new', 'planNew'],
+    ['/shop', 'shop'],
     ['/settings', 'settings']
   ];
 
+  /** 設定（言語・ふりがな・テーマなど）を画面に反映する */
   IJC.applySettings = function () {
-    const s = IJC.Store.state.settings;
+    const st = IJC.Store.state;
+    const s = st.settings;
+    IJC.i18n.setLang(s.lang || 'ja');
     document.body.classList.toggle('no-furigana', !s.furigana);
     document.body.classList.toggle('no-meaning', !s.meaning);
+    // ショップで装備したテーマ
+    const theme = IJC.shopValue ? IJC.shopValue('theme') : '';
+    if (theme) document.body.dataset.theme = theme;
+    else delete document.body.dataset.theme;
+    document.body.classList.toggle('dev-unlock', !!IJC.devUnlock);
+    buildNav();
   };
 
   function buildNav() {
     const nav = document.getElementById('nav');
+    if (!nav) return;
+    nav.setAttribute('aria-label', t('nav.menu'));
     nav.innerHTML = NAV.map((n) =>
       `<a href="${n.href}" data-nav="${n.id}"><span class="nav-icon" aria-hidden="true">${n.icon}</span><span>${IJC.ui.esc(t(n.label))}</span></a>`
     ).join('');
+    const brand = document.querySelector('.brand');
+    if (brand) brand.setAttribute('aria-label', t('nav.home'));
+    if (IJC.Router && IJC.Router.updateNav && IJC.Router.active) IJC.Router.updateNav(IJC.Router.active);
+  }
+
+  /**
+   * 開発者向けの隠し機能：Ctrl キーを 3 回続けて押すと、全ステージを一時的に開く。
+   * もう一度 3 回押すと元に戻る。保存しないので、ページを開き直すと元に戻る。
+   */
+  function devUnlockKeys() {
+    const WINDOW_MS = 1200;
+    let presses = [];
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Control' || e.repeat) {
+        if (e.key !== 'Control') presses = [];
+        return;
+      }
+      const now = Date.now();
+      presses = presses.filter((x) => now - x < WINDOW_MS);
+      presses.push(now);
+      if (presses.length >= 3) {
+        presses = [];
+        IJC.devUnlock = !IJC.devUnlock;
+        document.body.classList.toggle('dev-unlock', IJC.devUnlock);
+        IJC.ui.toast('🛠️ ' + t(IJC.devUnlock ? 'dev.unlockOn' : 'dev.unlockOff'), 2600);
+        IJC.Router.refresh();
+      }
+    });
   }
 
   function globalHandlers() {
@@ -85,9 +130,14 @@
     IJC.Content.build();
     IJC.services.speech.init();
     IJC.applySettings();
-    buildNav();
     globalHandlers();
+    devUnlockKeys();
     ROUTES.forEach(([path, screen]) => IJC.Router.add(path, screen));
+    // はじめて使うときは、まず言語を選ぶ
+    if (!IJC.Store.state.settings.lang && IJC.Router.current() !== '/language') {
+      history.replaceState(null, '', '#/language');
+    }
+    IJC.Plans.evaluate();
     IJC.Router.start();
     registerServiceWorker();
     IJC.services.reminder.checkOnStart();
