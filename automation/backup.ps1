@@ -41,7 +41,10 @@ $personalPatterns=@(
   '(?<!\d)(?:\+?\d{1,3}[ -]?)?(?:\(?\d{2,4}\)?[ -]?)\d{2,4}[ -]\d{3,4}(?!\d)'
 )
 $approvedExampleBlobs=@{'data/levels/level8.js'='b17382f58d2532a04ab8a8adfce585edb1835fb4'}
-$approvedSharedEmailHashes=@('2e909a1bd512414ab2dc4d31f2d5e6b30e26243bef73b799716239b0831f1791')
+$approvedSharedEmailHashes=@(
+  '2e909a1bd512414ab2dc4d31f2d5e6b30e26243bef73b799716239b0831f1791',
+  '3c205d8fc749f72977b9331e3179773c315bb1f4860c366de2abe9ec9337730b'
+)
 $approvedExamplePairs=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 foreach($wt in $existing){foreach($examplePath in $approvedExampleBlobs.Keys){
   $exampleFile=Join-Path $wt.path ($examplePath.Replace('/',[IO.Path]::DirectorySeparatorChar))
