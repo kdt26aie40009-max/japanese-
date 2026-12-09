@@ -1,0 +1,10 @@
+status.json
+backup-status-summary.json
+.manager.lock
+.worktree.lock
+.stop-requested
+.workers/
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep

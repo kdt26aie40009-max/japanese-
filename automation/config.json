@@ -1,0 +1,17 @@
+{
+  "githubUrl": "https://github.com/kdt26aie40009-max/japanese-.git",
+  "baseBranch": "feature/japanese-learning-app",
+  "integrationTarget": "feature/japanese-learning-app",
+  "maxConcurrentTasks": 1,
+  "maxAttemptsPerTask": 2,
+  "maxRunMinutes": 45,
+  "maxTaskMinutes": 20,
+  "retryDelaySeconds": 5,
+  "providers": {
+    "claude1": { "cli": "claude", "rolePrompt": "claude1.md" },
+    "claude2": { "cli": "claude", "rolePrompt": "claude2.md" },
+    "claude3": { "cli": "claude", "rolePrompt": "claude3.md" },
+    "codex": { "cli": "codex", "rolePrompt": "codex.md" }
+  },
+  "testProfiles": ["none", "smoke", "data-check", "i18n-check"]
+}

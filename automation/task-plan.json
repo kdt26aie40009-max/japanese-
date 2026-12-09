@@ -1,0 +1,181 @@
+{
+  "source": "docs/PLAN.md and the Japanese learning app common development rules",
+  "createdAt": "2026-12-09",
+  "note": "Planning only. Every task below has approved=false. Copy a task to tasks.json and obtain explicit user approval before execution.",
+  "existingCompletedScope": [
+    { "feature": "Japanese lessons and quizzes", "state": "実装完了", "evidence": "10 levels, 96 stages, 904 questions in existing smoke test" },
+    { "feature": "Seven-language UI", "state": "実装完了", "evidence": "Existing language and translation checks" },
+    { "feature": "Culture, calendar, goals, badges, coins, plans, shop", "state": "実装完了", "evidence": "docs/PLAN.md and current source" },
+    { "feature": "Conversation practice and easy Japanese", "state": "実装完了", "evidence": "Existing screens and scenario data" }
+  ],
+  "features": [
+    { "feature": "Conversation topics", "state": "検討中", "notes": "Original prompts, learner-level labels, opt-out friendly topics, multilingual support." },
+    { "feature": "Tourism guide", "state": "検討中", "notes": "Source and review date required; check local safety and accessibility." },
+    { "feature": "Pilgrimage visits", "state": "検討中", "notes": "Publicly accessible locations only; no private homes, restricted sites, or nuisance behavior." },
+    { "feature": "3D tourism", "state": "検討中", "notes": "Select library, assets, license, network budget, and mobile performance before implementation." },
+    { "feature": "Community board", "state": "検討中", "notes": "Safety and moderation design precedes any public release; no initial direct messages." },
+    { "feature": "Accounts and sync", "state": "検討中", "notes": "Compare providers and privacy; no external connection or paid service until user approval." }
+  ],
+  "tasks": [
+    {
+      "id": "COD-BOARD-DESIGN-001", "assignedTo": "codex", "priority": 1, "dependencies": [],
+      "title": "掲示板の安全・権限設計", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/board-safety-plan.md"],
+      "description": "未成年利用を考慮した投稿、返信、通報、ブロック、管理者対応、年齢に応じた公開制御、個人情報保護の設計案をまとめる。DM は含めない。公開実装はしない。",
+      "completionCriteria": ["脅威とデータ保持方針を列挙", "通報・ブロック・モデレーションの手順を記述", "未決事項と公開前の人手レビューを明記"],
+      "testProfile": "none", "unresolvedQuestions": ["年齢確認の方針", "モデレーター体制", "データ保持期間"]
+    },
+    {
+      "id": "COD-ACCOUNT-DESIGN-001", "assignedTo": "codex", "priority": 1, "dependencies": [],
+      "title": "アカウント・学習データ同期の設計比較", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/account-architecture.md"],
+      "description": "Firebase、Supabase、現状維持などの選択肢を、安全性、開発・運用費、プライバシー、拡張性、アカウント削除、データ移行の観点で比較する。契約・接続はしない。",
+      "completionCriteria": ["比較表と前提条件", "ブラウザーに秘密鍵を置かない構成", "ユーザー決定が必要な事項を列挙"],
+      "testProfile": "none", "unresolvedQuestions": ["対象年齢", "データ保存地域", "予算", "provider の採用"]
+    },
+    {
+      "id": "COD-BOARD-API-DESIGN-001", "assignedTo": "codex", "priority": 2, "dependencies": ["COD-BOARD-DESIGN-001"],
+      "title": "掲示板 API・権限データ設計", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/board-api-design.md"],
+      "description": "承認済みの安全設計を前提に、投稿・返信・通報・ブロックのデータ/API境界を設計する。外部サービス接続や実コードは変更しない。",
+      "completionCriteria": ["認証・認可境界を記述", "不正投稿・スパム・削除要求の扱いを記述", "DM と公開前提の欠落がない"],
+      "testProfile": "none", "unresolvedQuestions": ["provider と moderation 運用"]
+    },
+    {
+      "id": "COD-ROUTES-PLAN-001", "assignedTo": "codex", "priority": 2, "dependencies": ["C1-TOPICS-UI-001", "C1-TOURISM-UI-001", "C1-PILGRIMAGE-UI-001", "C1-BOARD-UI-001", "C1-ACCOUNT-UI-001"],
+      "title": "新画面・教材の統合計画", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/feature-integration-map.md"],
+      "description": "新画面を既存ルーター、data/features.js、多言語文言、Service Worker に安全に登録する順番とファイル担当を整理する。コード統合はしない。",
+      "completionCriteria": ["画面・データ・翻訳の対応表", "依存順と回帰テストを記述", "共有ファイル担当と競合回避策を明記"],
+      "testProfile": "none", "unresolvedQuestions": []
+    },
+    {
+      "id": "C2-CONTENT-REVIEW-001", "assignedTo": "claude2", "priority": 1, "dependencies": [],
+      "title": "教材・翻訳の人手確認マトリクス", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/content-review-matrix.md"],
+      "description": "現行10レベル教材と7言語の確認範囲・ネイティブ話者／日本語教師レビュー観点を整理する。AIだけで正確性を認定しない。",
+      "completionCriteria": ["対象・レビュー者・確認結果欄を用意", "ネパール語を含む7言語を列挙", "未確認教材を完了扱いにしない"],
+      "testProfile": "none", "unresolvedQuestions": ["教師・各言語話者のレビュー担当"]
+    },
+    {
+      "id": "C2-CULTURE-ASSETS-001", "assignedTo": "claude2", "priority": 3, "dependencies": [],
+      "title": "文化図鑑の素材調達計画", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/culture-assets-plan.md"],
+      "description": "文化図鑑向けに必要な画像・オリジナルイラストの一覧、出典、ライセンス、帰属表示、代替テキスト計画をまとめる。素材をダウンロード・追加しない。",
+      "completionCriteria": ["各候補の利用条件を確認する欄", "許諾不明素材を除外", "スマートフォン表示と alt 文案を記録"],
+      "testProfile": "none", "unresolvedQuestions": ["オリジナル制作か利用許諾素材か", "素材予算"]
+    },
+    {
+      "id": "C3-COIN-BALANCE-001", "assignedTo": "claude3", "priority": 3, "dependencies": [],
+      "title": "学習コイン報酬バランスのレビュー", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/coin-balance-review.md"],
+      "description": "既存 coin・plan 報酬式を分析し、誤付与・重複報酬・学習誘導への影響を報告する。承認なしに報酬値を変更しない。",
+      "completionCriteria": ["現行ルールと上限を記録", "複数利用例を計算", "提案と採用決定を分ける"],
+      "testProfile": "none", "unresolvedQuestions": ["報酬変更は別途承認が必要"]
+    },
+    {
+      "id": "COD-AI-OPTIONS-001", "assignedTo": "codex", "priority": 4, "dependencies": [],
+      "title": "AI 機能の provider・費用・プライバシー比較", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/ai-service-options.md"],
+      "description": "既存 js/services/ai.js の差し込み口を確認し、やさしい日本語、会話、添削、発音確認の候補方式と費用・速度・プライバシーを比較する。API接続・有料サービス利用はしない。",
+      "completionCriteria": ["key をブラウザーへ置かない構成", "費用計測の限界を明記", "契約・外部送信の承認ポイントを列挙"],
+      "testProfile": "none", "unresolvedQuestions": ["provider 選定", "費用上限", "データ保持条件"]
+    },
+    {
+      "id": "C2-TOPICS-DATA-001", "assignedTo": "claude2", "priority": 1, "dependencies": [],
+      "title": "日本語会話トピック教材案", "state": "検討中", "approved": false,
+      "editableFiles": ["data/topics.js"],
+      "description": "学習者が選んで使える会話トピックを、難易度・語彙目安・文化的配慮・多言語説明つきで作る。個人情報や答えにくい質問を促さず、出典が必要な事実には出典と確認日を付ける。",
+      "completionCriteria": ["既存データ形式に沿う", "個人情報や回答強制がない", "重複・翻訳・出典を確認"],
+      "testProfile": "none", "unresolvedQuestions": ["初期トピック数", "対応レベル"]
+    },
+    {
+      "id": "C2-TOURISM-DATA-001", "assignedTo": "claude2", "priority": 2, "dependencies": [],
+      "title": "日本観光ガイドのデータ形式と初期候補", "state": "検討中", "approved": false,
+      "editableFiles": ["data/tourism.js"],
+      "description": "観光情報候補とデータ形式を提案する。営業時間など変わりやすい情報は出典・確認日を付ける。位置情報・移動の安全と多言語学習用の短い説明を考慮する。",
+      "completionCriteria": ["出典付き候補", "確認日と情報更新方針", "公開範囲・移動安全への配慮"],
+      "testProfile": "none", "unresolvedQuestions": ["対象地域", "初期件数", "位置情報を使うか"]
+    },
+    {
+      "id": "C2-PILGRIMAGE-DATA-001", "assignedTo": "claude2", "priority": 2, "dependencies": [],
+      "title": "公開地に限定した聖地巡り候補", "state": "検討中", "approved": false,
+      "editableFiles": ["data/pilgrimage.js"],
+      "description": "公開され、訪問可能な候補だけを出典付きで提案する。個人宅、立入禁止地、位置情報から個人を特定できる地点、迷惑行為を誘発する表現を避ける。",
+      "completionCriteria": ["公開可否・出典・確認日を記録", "訪問マナーと立入制限を示す", "観光地と私有地を区別"],
+      "testProfile": "none", "unresolvedQuestions": ["作品との関連を掲載する基準", "対象地域"]
+    },
+    {
+      "id": "C1-TOPICS-UI-001", "assignedTo": "claude1", "priority": 3, "dependencies": ["C2-TOPICS-DATA-001"],
+      "title": "会話トピック画面", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/topics.js"],
+      "description": "承認されたトピックデータを表示する画面を既存 UI 規約に沿って実装する。共有ルーター・index は編集しない。",
+      "completionCriteria": ["トピック選択と会話開始が動作", "スマートフォン・7言語の表示を確認"],
+      "testProfile": "none", "unresolvedQuestions": []
+    },
+    {
+      "id": "C1-BOARD-UI-001", "assignedTo": "claude1", "priority": 3, "dependencies": ["COD-BOARD-DESIGN-001", "COD-BOARD-API-DESIGN-001"],
+      "title": "安全設計に沿った掲示板画面案", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/board.js"],
+      "description": "承認済みの安全設計に沿い、投稿一覧・通報・ブロック等の画面だけを実装する。バックエンドが未承認の間はローカル仮データで公開・送信しない。",
+      "completionCriteria": ["安全状態が画面で説明される", "実送信がない", "個別 DM がない"],
+      "testProfile": "none", "unresolvedQuestions": ["API 契約確定後に再接続"]
+    },
+    {
+      "id": "C1-ACCOUNT-UI-001", "assignedTo": "claude1", "priority": 3, "dependencies": ["COD-ACCOUNT-DESIGN-001"],
+      "title": "アカウント画面の UI", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/account.js"],
+      "description": "採用済みアカウント設計に合わせた画面案を実装する。認証 API 接続、パスワード保存、個人データ送信はしない。",
+      "completionCriteria": ["入力の目的・エラー表示を明示", "秘密情報を localStorage やログへ保存しない"],
+      "testProfile": "none", "unresolvedQuestions": ["provider の採用待ち"]
+    },
+    {
+      "id": "C3-TOURISM-PROGRESS-001", "assignedTo": "claude3", "priority": 3, "dependencies": ["C2-TOURISM-DATA-001", "C2-PILGRIMAGE-DATA-001"],
+      "title": "観光・聖地巡りの学習進捗モデル", "state": "検討中", "approved": false,
+      "editableFiles": ["js/core/tourism-progress.js"],
+      "description": "閲覧・学習の進捗を記録するモデルを設計・実装する。正確な位置追跡、常時 GPS、課金や賭けを追加しない。",
+      "completionCriteria": ["プライバシーを尊重する進捗保存", "重複報酬・無限コイン増加を防ぐ"],
+      "testProfile": "none", "unresolvedQuestions": ["進捗保存方式"]
+    },
+    {
+      "id": "C3-3D-OPTIONS-001", "assignedTo": "claude3", "priority": 2, "dependencies": [],
+      "title": "3D 観光技術・素材の比較", "state": "検討中", "approved": false,
+      "editableFiles": ["docs/tourism-3d-options.md"],
+      "description": "候補 library、スマートフォン性能、通信量、オフライン、アクセシビリティ、素材ライセンスを比較する。依存追加・外部ダウンロードはしない。",
+      "completionCriteria": ["比較表と採用条件", "ライセンス確認項目", "ユーザー決定が必要な点"],
+      "testProfile": "none", "unresolvedQuestions": ["採用 library", "利用素材"]
+    },
+    {
+      "id": "C1-TOURISM-UI-001", "assignedTo": "claude1", "priority": 4, "dependencies": ["C2-TOURISM-DATA-001", "C3-TOURISM-PROGRESS-001"],
+      "title": "観光地ガイド画面", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/tourism.js"],
+      "description": "出典・確認日・現地の安全情報を見せる観光ガイド画面を作る。地図・GPS・外部通信を追加しない。",
+      "completionCriteria": ["情報の出典と更新日を表示", "モバイルで操作可能", "位置情報を収集しない"],
+      "testProfile": "none", "unresolvedQuestions": ["対象地域"]
+    },
+    {
+      "id": "C1-PILGRIMAGE-UI-001", "assignedTo": "claude1", "priority": 4, "dependencies": ["C2-PILGRIMAGE-DATA-001", "C3-TOURISM-PROGRESS-001"],
+      "title": "聖地巡り画面", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/pilgrimage.js"],
+      "description": "公開地・訪問マナー・出典・確認日を表示する画面を作る。現在地追跡、非公開地点への誘導、迷惑行為につながる演出は禁止。",
+      "completionCriteria": ["公開地の条件と訪問注意を明示", "位置追跡をしない", "モバイル表示を確認"],
+      "testProfile": "none", "unresolvedQuestions": []
+    },
+    {
+      "id": "C3-3D-PROTOTYPE-001", "assignedTo": "claude3", "priority": 5, "dependencies": ["C3-3D-OPTIONS-001"],
+      "title": "3D 観光の試作", "state": "検討中", "approved": false,
+      "editableFiles": ["js/features/tourism3d.js"],
+      "description": "ライブラリ・素材の採用と外部依存に対するユーザー承認後にのみ試作する。承認前は実行せず、見送り判断も可能とする。",
+      "completionCriteria": ["承認された依存・素材だけを使う", "モバイル性能と読み込みを計測", "既存アプリを壊さず機能を無効化できる"],
+      "testProfile": "none", "unresolvedQuestions": ["ユーザーの技術選定・依存追加承認"]
+    },
+    {
+      "id": "C1-3D-UI-001", "assignedTo": "claude1", "priority": 6, "dependencies": ["C3-3D-PROTOTYPE-001", "C2-TOURISM-DATA-001"],
+      "title": "3D 観光画面と代替表示", "state": "検討中", "approved": false,
+      "editableFiles": ["js/screens/town.js"],
+      "description": "承認済み 3D 試作を使う画面と、低性能端末・読み込み失敗時に使える通常表示を実装する。ルート登録は Codex の統合タスクに任せる。",
+      "completionCriteria": ["3D 表示と代替表示がある", "スマートフォン性能と操作性を確認", "現在地を追跡しない"],
+      "testProfile": "none", "unresolvedQuestions": ["採用 library と端末要件"]
+    }
+  ]
+}

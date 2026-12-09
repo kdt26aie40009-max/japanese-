@@ -72,3 +72,7 @@ Ctrl キーを続けて 3 回押すと、全ステージを一時的に開きま
 ## 設計資料
 
 技術構成・フォルダ構成・画面一覧・開発手順・今後の拡張方法は [docs/PLAN.md](docs/PLAN.md) にあります。
+
+## マルチAI開発管理
+
+Claude Code と Codex の承認済みタスクを隔離 worktree で実行する手順は [automation/README.md](automation/README.md) を参照してください。Windows PowerShell では `.\automation\start.ps1` で起動します。
